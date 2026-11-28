@@ -1,0 +1,1874 @@
+[
+ {
+  "page": 1,
+  "side": "recto",
+  "spread": "1",
+  "section": "P",
+  "sectionName": "Prologue",
+  "template": "prologue-open",
+  "content": "Welcome & How to Play"
+ },
+ {
+  "page": 2,
+  "side": "verso",
+  "spread": "2–3",
+  "section": "P",
+  "sectionName": "Prologue",
+  "template": "player-profile",
+  "content": "Player Profile & Current Romantic Status"
+ },
+ {
+  "page": 3,
+  "side": "recto",
+  "spread": "2–3",
+  "section": "P",
+  "sectionName": "Prologue",
+  "template": "rules-of-game",
+  "content": "Rules of the Game & What Brought Me Here?"
+ },
+ {
+  "page": 4,
+  "side": "verso",
+  "spread": "4–5",
+  "section": "P",
+  "sectionName": "Prologue",
+  "template": "contract-self",
+  "content": "Contract With Myself"
+ },
+ {
+  "page": 5,
+  "side": "recto",
+  "spread": "4–5",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "divider-I",
+  "content": "Section divider · The Mirror"
+ },
+ {
+  "page": 6,
+  "side": "verso",
+  "spread": "6–7",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "opener",
+  "content": "Opening essay · quote · field notes · contents"
+ },
+ {
+  "page": 7,
+  "side": "recto",
+  "spread": "6–7",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "red-flags-own",
+  "content": "My Own Red Flags"
+ },
+ {
+  "page": 8,
+  "side": "verso",
+  "spread": "8–9",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "mirror-test-L",
+  "content": "The Mirror Test (1/2)"
+ },
+ {
+  "page": 9,
+  "side": "recto",
+  "spread": "8–9",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "mirror-test-R",
+  "content": "The Mirror Test (2/2)"
+ },
+ {
+  "page": 10,
+  "side": "verso",
+  "spread": "10–11",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "type-type",
+  "content": "Am I My Type’s Type?"
+ },
+ {
+  "page": 11,
+  "side": "recto",
+  "spread": "10–11",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "shadow",
+  "content": "My Romantic Shadow"
+ },
+ {
+  "page": 12,
+  "side": "verso",
+  "spread": "12–13",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "attachment-0",
+  "content": "Attachment Patterns (1/2)"
+ },
+ {
+  "page": 13,
+  "side": "recto",
+  "spread": "12–13",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "attachment-1",
+  "content": "Attachment Patterns (2/2)"
+ },
+ {
+  "page": 14,
+  "side": "verso",
+  "spread": "14–15",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "triggers",
+  "content": "Emotional Triggers"
+ },
+ {
+  "page": 15,
+  "side": "recto",
+  "spread": "14–15",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "audacity",
+  "content": "The Audacity Audit"
+ },
+ {
+  "page": 16,
+  "side": "verso",
+  "spread": "16–17",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "double-standards",
+  "content": "My Double Standards"
+ },
+ {
+  "page": 17,
+  "side": "recto",
+  "spread": "16–17",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "unlearning",
+  "content": "The Unlearning List"
+ },
+ {
+  "page": 18,
+  "side": "verso",
+  "spread": "18–19",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "apology-0",
+  "content": "The Apology Workshop (1/2)"
+ },
+ {
+  "page": 19,
+  "side": "recto",
+  "spread": "18–19",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "apology-1",
+  "content": "The Apology Workshop (2/2)"
+ },
+ {
+  "page": 20,
+  "side": "verso",
+  "spread": "20–21",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "green-own-0",
+  "content": "My Own Green Flags (1/2)"
+ },
+ {
+  "page": 21,
+  "side": "recto",
+  "spread": "20–21",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "green-own-1",
+  "content": "My Own Green Flags (2/2)"
+ },
+ {
+  "page": 22,
+  "side": "verso",
+  "spread": "22–23",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "becoming-0",
+  "content": "The Partner I Am Becoming (1/2)"
+ },
+ {
+  "page": 23,
+  "side": "recto",
+  "spread": "22–23",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "becoming-1",
+  "content": "The Partner I Am Becoming (2/2)"
+ },
+ {
+  "page": 24,
+  "side": "verso",
+  "spread": "24–25",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "intermission",
+  "content": "Romantic intermission · quote · stickers"
+ },
+ {
+  "page": 25,
+  "side": "recto",
+  "spread": "24–25",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "mirror-check",
+  "content": "The Mirror Checklist"
+ },
+ {
+  "page": 26,
+  "side": "verso",
+  "spread": "26–27",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "monthly",
+  "content": "Monthly accountability reflection"
+ },
+ {
+  "page": 27,
+  "side": "recto",
+  "spread": "26–27",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "closing",
+  "content": "Closing reflection"
+ },
+ {
+  "page": 28,
+  "side": "verso",
+  "spread": "28–29",
+  "section": "I",
+  "sectionName": "The Mirror",
+  "template": "freewrite",
+  "content": "Marginalia (free-write)"
+ },
+ {
+  "page": 29,
+  "side": "recto",
+  "spread": "28–29",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "divider-II",
+  "content": "Section divider · Terms &amp; Conditions"
+ },
+ {
+  "page": 30,
+  "side": "verso",
+  "spread": "30–31",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "opener",
+  "content": "Opening essay · quote · field notes · contents"
+ },
+ {
+  "page": 31,
+  "side": "recto",
+  "spread": "30–31",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "non-negotiables",
+  "content": "Non-Negotiables"
+ },
+ {
+  "page": 32,
+  "side": "verso",
+  "spread": "32–33",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "negotiables-pref",
+  "content": "Negotiables & Preferences"
+ },
+ {
+  "page": 33,
+  "side": "recto",
+  "spread": "32–33",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "dealbreakers-ick",
+  "content": "Dealbreakers & The Ick List"
+ },
+ {
+  "page": 34,
+  "side": "verso",
+  "spread": "34–35",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "red-reg",
+  "content": "Red Flag Registry"
+ },
+ {
+  "page": 35,
+  "side": "recto",
+  "spread": "34–35",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "yellow-reg",
+  "content": "Yellow Flag Registry"
+ },
+ {
+  "page": 36,
+  "side": "verso",
+  "spread": "36–37",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "green-reg",
+  "content": "Green Flag Registry"
+ },
+ {
+  "page": 37,
+  "side": "recto",
+  "spread": "36–37",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "gold-reg",
+  "content": "Golden Flag Registry"
+ },
+ {
+  "page": 38,
+  "side": "verso",
+  "spread": "38–39",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "boundaries-control",
+  "content": "Boundaries or Control?"
+ },
+ {
+  "page": 39,
+  "side": "recto",
+  "spread": "38–39",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "standards-entitlement",
+  "content": "Standards or Entitlement?"
+ },
+ {
+  "page": 40,
+  "side": "verso",
+  "spread": "40–41",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "ick-or-avoidance",
+  "content": "Is It an Ick, or Am I Avoiding Intimacy?"
+ },
+ {
+  "page": 41,
+  "side": "recto",
+  "spread": "40–41",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "reciprocity",
+  "content": "The Reciprocity Agreement"
+ },
+ {
+  "page": 42,
+  "side": "verso",
+  "spread": "42–43",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "intermission",
+  "content": "Romantic intermission · quote · stickers"
+ },
+ {
+  "page": 43,
+  "side": "recto",
+  "spread": "42–43",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "closing",
+  "content": "Closing reflection"
+ },
+ {
+  "page": 44,
+  "side": "verso",
+  "spread": "44–45",
+  "section": "II",
+  "sectionName": "Terms & Conditions",
+  "template": "freewrite",
+  "content": "Amendments &amp; Addenda (free-write)"
+ },
+ {
+  "page": 45,
+  "side": "recto",
+  "spread": "44–45",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "divider-III",
+  "content": "Section divider · The Projects"
+ },
+ {
+  "page": 46,
+  "side": "verso",
+  "spread": "46–47",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "opener",
+  "content": "Opening essay · quote · field notes · contents"
+ },
+ {
+  "page": 47,
+  "side": "recto",
+  "spread": "46–47",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "case-index",
+  "content": "The Case Registry"
+ },
+ {
+  "page": 48,
+  "side": "verso",
+  "spread": "48–49",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "casefile-L",
+  "content": "Former Project Report (1/2)"
+ },
+ {
+  "page": 49,
+  "side": "recto",
+  "spread": "48–49",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "casefile-R",
+  "content": "Former Project Report (2/2)"
+ },
+ {
+  "page": 50,
+  "side": "verso",
+  "spread": "50–51",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "casefile-L",
+  "content": "Former Project Report (Case 2) (1/2)"
+ },
+ {
+  "page": 51,
+  "side": "recto",
+  "spread": "50–51",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "casefile-R",
+  "content": "Former Project Report (Case 2) (2/2)"
+ },
+ {
+  "page": 52,
+  "side": "verso",
+  "spread": "52–53",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "invoice",
+  "content": "The Emotional Invoice"
+ },
+ {
+  "page": 53,
+  "side": "recto",
+  "spread": "52–53",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "potential-reality",
+  "content": "Potential vs. Reality"
+ },
+ {
+  "page": 54,
+  "side": "verso",
+  "spread": "54–55",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "graveyard",
+  "content": "Graveyard of Excuses"
+ },
+ {
+  "page": 55,
+  "side": "recto",
+  "spread": "54–55",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "pattern-detector",
+  "content": "Romantic Pattern Detector"
+ },
+ {
+  "page": 56,
+  "side": "verso",
+  "spread": "56–57",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "plot-twist",
+  "content": "Was I the Plot Twist?"
+ },
+ {
+  "page": 57,
+  "side": "recto",
+  "spread": "56–57",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "exit-interview",
+  "content": "Exit Interview"
+ },
+ {
+  "page": 58,
+  "side": "verso",
+  "spread": "58–59",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "lessons-twice",
+  "content": "Lessons I Refuse to Learn Twice"
+ },
+ {
+  "page": 59,
+  "side": "recto",
+  "spread": "58–59",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "archive-wall",
+  "content": "The Archive Wall"
+ },
+ {
+  "page": 60,
+  "side": "verso",
+  "spread": "60–61",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "intermission",
+  "content": "Romantic intermission · quote · stickers"
+ },
+ {
+  "page": 61,
+  "side": "recto",
+  "spread": "60–61",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "closing",
+  "content": "Closing reflection"
+ },
+ {
+  "page": 62,
+  "side": "verso",
+  "spread": "62–63",
+  "section": "III",
+  "sectionName": "The Projects",
+  "template": "freewrite",
+  "content": "Case Notes (free-write)"
+ },
+ {
+  "page": 63,
+  "side": "recto",
+  "spread": "62–63",
+  "section": "IV",
+  "sectionName": "The Dream",
+  "template": "divider-IV",
+  "content": "Section divider · The Dream"
+ },
+ {
+  "page": 64,
+  "side": "verso",
+  "spread": "64–65",
+  "section": "IV",
+  "sectionName": "The Dream",
+  "template": "opener",
+  "content": "Opening essay · quote · field notes · contents"
+ },
+ {
+  "page": 65,
+  "side": "recto",
+  "spread": "64–65",
+  "section": "IV",
+  "sectionName": "The Dream",
+  "template": "blueprint",
+  "content": "Dream Partner Blueprint"
+ },
+ {
+  "page": 66,
+  "side": "verso",
+  "spread": "66–67",
+  "section": "IV",
+  "sectionName": "The Dream",
+  "template": "vision-L",
+  "content": "Relationship Vision Board (1/2)"
+ },
+ {
+  "page": 67,
+  "side": "recto",
+  "spread": "66–67",
+  "section": "IV",
+  "sectionName": "The Dream",
+  "template": "vision-R",
+  "content": "Relationship Vision Board (2/2)"
+ },
+ {
+  "page": 68,
+  "side": "verso",
+  "spread": "68–69",
+  "section": "IV",
+  "sectionName": "The Dream",
+  "template": "day-in-life",
+  "content": "A Day in Our Life"
+ },
+ {
+  "page": 69,
+  "side": "recto",
+  "spread": "68–69",
+  "section": "IV",
+  "sectionName": "The Dream",
+  "template": "feel-love",
+  "content": "How I Want to Feel in Love"
+ },
+ {
+  "page": 70,
+  "side": "verso",
+  "spread": "70–71",
+  "section": "IV",
+  "sectionName": "The Dream",
+  "template": "shared-values",
+  "content": "Shared Values"
+ },
+ {
+  "page": 71,
+  "side": "recto",
+  "spread": "70–71",
+  "section": "IV",
+  "sectionName": "The Dream",
+  "template": "home-create",
+  "content": "The Home We Create"
+ },
+ {
+  "page": 72,
+  "side": "verso",
+  "spread": "72–73",
+  "section": "IV",
+  "sectionName": "The Dream",
+  "template": "fantasy-compat",
+  "content": "Fantasy vs. Compatibility"
+ },
+ {
+  "page": 73,
+  "side": "recto",
+  "spread": "72–73",
+  "section": "IV",
+  "sectionName": "The Dream",
+  "template": "letter-future",
+  "content": "Letter to My Future Lover"
+ },
+ {
+  "page": 74,
+  "side": "verso",
+  "spread": "74–75",
+  "section": "IV",
+  "sectionName": "The Dream",
+  "template": "contribution",
+  "content": "What I Will Contribute"
+ },
+ {
+  "page": 75,
+  "side": "recto",
+  "spread": "74–75",
+  "section": "V",
+  "sectionName": "Written in the Stars",
+  "template": "divider-V",
+  "content": "Section divider · Written in the Stars"
+ },
+ {
+  "page": 76,
+  "side": "verso",
+  "spread": "76–77",
+  "section": "V",
+  "sectionName": "Written in the Stars",
+  "template": "opener",
+  "content": "Opening essay · quote · field notes · contents"
+ },
+ {
+  "page": 77,
+  "side": "recto",
+  "spread": "76–77",
+  "section": "V",
+  "sectionName": "Written in the Stars",
+  "template": "cosmic-blueprint",
+  "content": "My Cosmic Blueprint"
+ },
+ {
+  "page": 78,
+  "side": "verso",
+  "spread": "78–79",
+  "section": "V",
+  "sectionName": "Written in the Stars",
+  "template": "big-three",
+  "content": "Understanding the Big Three"
+ },
+ {
+  "page": 79,
+  "side": "recto",
+  "spread": "78–79",
+  "section": "V",
+  "sectionName": "Written in the Stars",
+  "template": "mercury",
+  "content": "Mercury & Communication"
+ },
+ {
+  "page": 80,
+  "side": "verso",
+  "spread": "80–81",
+  "section": "V",
+  "sectionName": "Written in the Stars",
+  "template": "venus",
+  "content": "Venus & Affection"
+ },
+ {
+  "page": 81,
+  "side": "recto",
+  "spread": "80–81",
+  "section": "V",
+  "sectionName": "Written in the Stars",
+  "template": "mars",
+  "content": "Mars & Conflict"
+ },
+ {
+  "page": 82,
+  "side": "verso",
+  "spread": "82–83",
+  "section": "V",
+  "sectionName": "Written in the Stars",
+  "template": "elements",
+  "content": "The Four Elements"
+ },
+ {
+  "page": 83,
+  "side": "recto",
+  "spread": "82–83",
+  "section": "V",
+  "sectionName": "Written in the Stars",
+  "template": "cosmic-chart",
+  "content": "Cosmic Compatibility Comparison Chart"
+ },
+ {
+  "page": 84,
+  "side": "verso",
+  "spread": "84–85",
+  "section": "V",
+  "sectionName": "Written in the Stars",
+  "template": "beyond-chart-0",
+  "content": "Beyond the Birth Chart (1/2)"
+ },
+ {
+  "page": 85,
+  "side": "recto",
+  "spread": "84–85",
+  "section": "V",
+  "sectionName": "Written in the Stars",
+  "template": "beyond-chart-1",
+  "content": "Beyond the Birth Chart (2/2)"
+ },
+ {
+  "page": 86,
+  "side": "verso",
+  "spread": "86–87",
+  "section": "V",
+  "sectionName": "Written in the Stars",
+  "template": "closing",
+  "content": "Closing reflection"
+ },
+ {
+  "page": 87,
+  "side": "recto",
+  "spread": "86–87",
+  "section": "VI",
+  "sectionName": "The Playing Field",
+  "template": "divider-VI",
+  "content": "Section divider · The Playing Field"
+ },
+ {
+  "page": 88,
+  "side": "verso",
+  "spread": "88–89",
+  "section": "VI",
+  "sectionName": "The Playing Field",
+  "template": "opener",
+  "content": "Opening essay · quote · field notes · contents"
+ },
+ {
+  "page": 89,
+  "side": "recto",
+  "spread": "88–89",
+  "section": "VI",
+  "sectionName": "The Playing Field",
+  "template": "dating-intentions",
+  "content": "Dating Intentions"
+ },
+ {
+  "page": 90,
+  "side": "verso",
+  "spread": "90–91",
+  "section": "VI",
+  "sectionName": "The Playing Field",
+  "template": "readiness",
+  "content": "Dating Readiness Checklist"
+ },
+ {
+  "page": 91,
+  "side": "recto",
+  "spread": "90–91",
+  "section": "VI",
+  "sectionName": "The Playing Field",
+  "template": "bingo",
+  "content": "Dating Bingo"
+ },
+ {
+  "page": 92,
+  "side": "verso",
+  "spread": "92–93",
+  "section": "VI",
+  "sectionName": "The Playing Field",
+  "template": "audition-reversal",
+  "content": "The Audition Reversal"
+ },
+ {
+  "page": 93,
+  "side": "recto",
+  "spread": "92–93",
+  "section": "VI",
+  "sectionName": "The Playing Field",
+  "template": "starters",
+  "content": "Conversation Starters"
+ },
+ {
+  "page": 94,
+  "side": "verso",
+  "spread": "94–95",
+  "section": "VI",
+  "sectionName": "The Playing Field",
+  "template": "chem-compat",
+  "content": "Chemistry vs. Compatibility"
+ },
+ {
+  "page": 95,
+  "side": "recto",
+  "spread": "94–95",
+  "section": "VI",
+  "sectionName": "The Playing Field",
+  "template": "safety-plan",
+  "content": "Dating Safety Plan"
+ },
+ {
+  "page": 96,
+  "side": "verso",
+  "spread": "96–97",
+  "section": "VI",
+  "sectionName": "The Playing Field",
+  "template": "without-losing",
+  "content": "Dating Without Losing Myself"
+ },
+ {
+  "page": 97,
+  "side": "recto",
+  "spread": "96–97",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "divider-VII",
+  "content": "Section divider · The Little Black Book"
+ },
+ {
+  "page": 98,
+  "side": "verso",
+  "spread": "98–99",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "opener",
+  "content": "Opening essay · quote · field notes · contents"
+ },
+ {
+  "page": 99,
+  "side": "recto",
+  "spread": "98–99",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "roster",
+  "content": "Dating Roster"
+ },
+ {
+  "page": 100,
+  "side": "verso",
+  "spread": "100–101",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "profile",
+  "content": "Romantic Profile 1 of 8"
+ },
+ {
+  "page": 101,
+  "side": "recto",
+  "spread": "100–101",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 1, date 1 of 6"
+ },
+ {
+  "page": 102,
+  "side": "verso",
+  "spread": "102–103",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 1, date 2 of 6"
+ },
+ {
+  "page": 103,
+  "side": "recto",
+  "spread": "102–103",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 1, date 3 of 6"
+ },
+ {
+  "page": 104,
+  "side": "verso",
+  "spread": "104–105",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 1, date 4 of 6"
+ },
+ {
+  "page": 105,
+  "side": "recto",
+  "spread": "104–105",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 1, date 5 of 6"
+ },
+ {
+  "page": 106,
+  "side": "verso",
+  "spread": "106–107",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 1, date 6 of 6"
+ },
+ {
+  "page": 107,
+  "side": "recto",
+  "spread": "106–107",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "profile",
+  "content": "Romantic Profile 2 of 8"
+ },
+ {
+  "page": 108,
+  "side": "verso",
+  "spread": "108–109",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 2, date 1 of 6"
+ },
+ {
+  "page": 109,
+  "side": "recto",
+  "spread": "108–109",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 2, date 2 of 6"
+ },
+ {
+  "page": 110,
+  "side": "verso",
+  "spread": "110–111",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 2, date 3 of 6"
+ },
+ {
+  "page": 111,
+  "side": "recto",
+  "spread": "110–111",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 2, date 4 of 6"
+ },
+ {
+  "page": 112,
+  "side": "verso",
+  "spread": "112–113",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 2, date 5 of 6"
+ },
+ {
+  "page": 113,
+  "side": "recto",
+  "spread": "112–113",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 2, date 6 of 6"
+ },
+ {
+  "page": 114,
+  "side": "verso",
+  "spread": "114–115",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "profile",
+  "content": "Romantic Profile 3 of 8"
+ },
+ {
+  "page": 115,
+  "side": "recto",
+  "spread": "114–115",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 3, date 1 of 6"
+ },
+ {
+  "page": 116,
+  "side": "verso",
+  "spread": "116–117",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 3, date 2 of 6"
+ },
+ {
+  "page": 117,
+  "side": "recto",
+  "spread": "116–117",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 3, date 3 of 6"
+ },
+ {
+  "page": 118,
+  "side": "verso",
+  "spread": "118–119",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 3, date 4 of 6"
+ },
+ {
+  "page": 119,
+  "side": "recto",
+  "spread": "118–119",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 3, date 5 of 6"
+ },
+ {
+  "page": 120,
+  "side": "verso",
+  "spread": "120–121",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 3, date 6 of 6"
+ },
+ {
+  "page": 121,
+  "side": "recto",
+  "spread": "120–121",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "profile",
+  "content": "Romantic Profile 4 of 8"
+ },
+ {
+  "page": 122,
+  "side": "verso",
+  "spread": "122–123",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 4, date 1 of 6"
+ },
+ {
+  "page": 123,
+  "side": "recto",
+  "spread": "122–123",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 4, date 2 of 6"
+ },
+ {
+  "page": 124,
+  "side": "verso",
+  "spread": "124–125",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 4, date 3 of 6"
+ },
+ {
+  "page": 125,
+  "side": "recto",
+  "spread": "124–125",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 4, date 4 of 6"
+ },
+ {
+  "page": 126,
+  "side": "verso",
+  "spread": "126–127",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 4, date 5 of 6"
+ },
+ {
+  "page": 127,
+  "side": "recto",
+  "spread": "126–127",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 4, date 6 of 6"
+ },
+ {
+  "page": 128,
+  "side": "verso",
+  "spread": "128–129",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "profile",
+  "content": "Romantic Profile 5 of 8"
+ },
+ {
+  "page": 129,
+  "side": "recto",
+  "spread": "128–129",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 5, date 1 of 6"
+ },
+ {
+  "page": 130,
+  "side": "verso",
+  "spread": "130–131",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 5, date 2 of 6"
+ },
+ {
+  "page": 131,
+  "side": "recto",
+  "spread": "130–131",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 5, date 3 of 6"
+ },
+ {
+  "page": 132,
+  "side": "verso",
+  "spread": "132–133",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 5, date 4 of 6"
+ },
+ {
+  "page": 133,
+  "side": "recto",
+  "spread": "132–133",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 5, date 5 of 6"
+ },
+ {
+  "page": 134,
+  "side": "verso",
+  "spread": "134–135",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 5, date 6 of 6"
+ },
+ {
+  "page": 135,
+  "side": "recto",
+  "spread": "134–135",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "profile",
+  "content": "Romantic Profile 6 of 8"
+ },
+ {
+  "page": 136,
+  "side": "verso",
+  "spread": "136–137",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 6, date 1 of 6"
+ },
+ {
+  "page": 137,
+  "side": "recto",
+  "spread": "136–137",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 6, date 2 of 6"
+ },
+ {
+  "page": 138,
+  "side": "verso",
+  "spread": "138–139",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 6, date 3 of 6"
+ },
+ {
+  "page": 139,
+  "side": "recto",
+  "spread": "138–139",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 6, date 4 of 6"
+ },
+ {
+  "page": 140,
+  "side": "verso",
+  "spread": "140–141",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 6, date 5 of 6"
+ },
+ {
+  "page": 141,
+  "side": "recto",
+  "spread": "140–141",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 6, date 6 of 6"
+ },
+ {
+  "page": 142,
+  "side": "verso",
+  "spread": "142–143",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "profile",
+  "content": "Romantic Profile 7 of 8"
+ },
+ {
+  "page": 143,
+  "side": "recto",
+  "spread": "142–143",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 7, date 1 of 6"
+ },
+ {
+  "page": 144,
+  "side": "verso",
+  "spread": "144–145",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 7, date 2 of 6"
+ },
+ {
+  "page": 145,
+  "side": "recto",
+  "spread": "144–145",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 7, date 3 of 6"
+ },
+ {
+  "page": 146,
+  "side": "verso",
+  "spread": "146–147",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 7, date 4 of 6"
+ },
+ {
+  "page": 147,
+  "side": "recto",
+  "spread": "146–147",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 7, date 5 of 6"
+ },
+ {
+  "page": 148,
+  "side": "verso",
+  "spread": "148–149",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 7, date 6 of 6"
+ },
+ {
+  "page": 149,
+  "side": "recto",
+  "spread": "148–149",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "profile",
+  "content": "Romantic Profile 8 of 8"
+ },
+ {
+  "page": 150,
+  "side": "verso",
+  "spread": "150–151",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 8, date 1 of 6"
+ },
+ {
+  "page": 151,
+  "side": "recto",
+  "spread": "150–151",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 8, date 2 of 6"
+ },
+ {
+  "page": 152,
+  "side": "verso",
+  "spread": "152–153",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 8, date 3 of 6"
+ },
+ {
+  "page": 153,
+  "side": "recto",
+  "spread": "152–153",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 8, date 4 of 6"
+ },
+ {
+  "page": 154,
+  "side": "verso",
+  "spread": "154–155",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 8, date 5 of 6"
+ },
+ {
+  "page": 155,
+  "side": "recto",
+  "spread": "154–155",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "debrief",
+  "content": "Date Debrief · profile 8, date 6 of 6"
+ },
+ {
+  "page": 156,
+  "side": "verso",
+  "spread": "156–157",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "words-actions",
+  "content": "Words vs. Actions"
+ },
+ {
+  "page": 157,
+  "side": "recto",
+  "spread": "156–157",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "delusion-detox",
+  "content": "Delusion Detox"
+ },
+ {
+  "page": 158,
+  "side": "verso",
+  "spread": "158–159",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "butterflies",
+  "content": "The Butterflies Report"
+ },
+ {
+  "page": 159,
+  "side": "recto",
+  "spread": "158–159",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "progress-report",
+  "content": "Romantic Progress Report"
+ },
+ {
+  "page": 160,
+  "side": "verso",
+  "spread": "160–161",
+  "section": "VII",
+  "sectionName": "The Little Black Book",
+  "template": "monthly-recap",
+  "content": "Monthly Dating Recap"
+ },
+ {
+  "page": 161,
+  "side": "recto",
+  "spread": "160–161",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "divider-VIII",
+  "content": "Section divider · The Emotional Courtroom"
+ },
+ {
+  "page": 162,
+  "side": "verso",
+  "spread": "162–163",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "opener",
+  "content": "Opening essay · quote · field notes · contents"
+ },
+ {
+  "page": 163,
+  "side": "recto",
+  "spread": "162–163",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "court-rules",
+  "content": "Rules of the Court"
+ },
+ {
+  "page": 164,
+  "side": "verso",
+  "spread": "164–165",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "courtroom-L",
+  "content": "The Emotional Courtroom (1/2)"
+ },
+ {
+  "page": 165,
+  "side": "recto",
+  "spread": "164–165",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "courtroom-R",
+  "content": "The Emotional Courtroom (2/2)"
+ },
+ {
+  "page": 166,
+  "side": "verso",
+  "spread": "166–167",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "projection",
+  "content": "Projection Detector"
+ },
+ {
+  "page": 167,
+  "side": "recto",
+  "spread": "166–167",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "intuition-anxiety",
+  "content": "Intuition or Anxiety?"
+ },
+ {
+  "page": 168,
+  "side": "verso",
+  "spread": "168–169",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "unsent-text",
+  "content": "The Unsent Text"
+ },
+ {
+  "page": 169,
+  "side": "recto",
+  "spread": "168–169",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "conflict-autopsy",
+  "content": "Conflict Autopsy"
+ },
+ {
+  "page": 170,
+  "side": "verso",
+  "spread": "170–171",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "other-perspective",
+  "content": "The Other Perspective"
+ },
+ {
+  "page": 171,
+  "side": "recto",
+  "spread": "170–171",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "repair-report",
+  "content": "Apology & Repair Report"
+ },
+ {
+  "page": 172,
+  "side": "verso",
+  "spread": "172–173",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "avoiding",
+  "content": "Conversations I’ve Been Avoiding"
+ },
+ {
+  "page": 173,
+  "side": "recto",
+  "spread": "172–173",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "intermission",
+  "content": "Romantic intermission · quote · stickers"
+ },
+ {
+  "page": 174,
+  "side": "verso",
+  "spread": "174–175",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "courtroom-L",
+  "content": "The Emotional Courtroom (Case 2) (1/2)"
+ },
+ {
+  "page": 175,
+  "side": "recto",
+  "spread": "174–175",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "courtroom-R",
+  "content": "The Emotional Courtroom (Case 2) (2/2)"
+ },
+ {
+  "page": 176,
+  "side": "verso",
+  "spread": "176–177",
+  "section": "VIII",
+  "sectionName": "The Emotional Courtroom",
+  "template": "closing",
+  "content": "Closing reflection"
+ },
+ {
+  "page": 177,
+  "side": "recto",
+  "spread": "176–177",
+  "section": "IX",
+  "sectionName": "Game Over?",
+  "template": "divider-IX",
+  "content": "Section divider · Game Over?"
+ },
+ {
+  "page": 178,
+  "side": "verso",
+  "spread": "178–179",
+  "section": "IX",
+  "sectionName": "Game Over?",
+  "template": "opener",
+  "content": "Opening essay · quote · field notes · contents"
+ },
+ {
+  "page": 179,
+  "side": "recto",
+  "spread": "178–179",
+  "section": "IX",
+  "sectionName": "Game Over?",
+  "template": "rejection-report",
+  "content": "Rejection Report"
+ },
+ {
+  "page": 180,
+  "side": "verso",
+  "spread": "180–181",
+  "section": "IX",
+  "sectionName": "Game Over?",
+  "template": "crush-autopsy",
+  "content": "Crush Autopsy"
+ },
+ {
+  "page": 181,
+  "side": "recto",
+  "spread": "180–181",
+  "section": "IX",
+  "sectionName": "Game Over?",
+  "template": "exit-interview-2",
+  "content": "Relationship Exit Interview"
+ },
+ {
+  "page": 182,
+  "side": "verso",
+  "spread": "182–183",
+  "section": "IX",
+  "sectionName": "Game Over?",
+  "template": "never-said",
+  "content": "Things I Never Got to Say"
+ },
+ {
+  "page": 183,
+  "side": "recto",
+  "spread": "182–183",
+  "section": "IX",
+  "sectionName": "Game Over?",
+  "template": "closure-no-convo",
+  "content": "Closure Without a Conversation"
+ },
+ {
+  "page": 184,
+  "side": "verso",
+  "spread": "184–185",
+  "section": "IX",
+  "sectionName": "Game Over?",
+  "template": "miss-vs-had",
+  "content": "What I Miss vs. What I Had"
+ },
+ {
+  "page": 185,
+  "side": "recto",
+  "spread": "184–185",
+  "section": "IX",
+  "sectionName": "Game Over?",
+  "template": "obituary",
+  "content": "Romantic Obituary"
+ },
+ {
+  "page": 186,
+  "side": "verso",
+  "spread": "186–187",
+  "section": "IX",
+  "sectionName": "Game Over?",
+  "template": "returning",
+  "content": "Returning to Myself"
+ },
+ {
+  "page": 187,
+  "side": "recto",
+  "spread": "186–187",
+  "section": "IX",
+  "sectionName": "Game Over?",
+  "template": "permission",
+  "content": "Permission to Begin Again"
+ },
+ {
+  "page": 188,
+  "side": "verso",
+  "spread": "188–189",
+  "section": "IX",
+  "sectionName": "Game Over?",
+  "template": "closing",
+  "content": "Closing reflection"
+ },
+ {
+  "page": 189,
+  "side": "recto",
+  "spread": "188–189",
+  "section": "X",
+  "sectionName": "The Endgame",
+  "template": "divider-X",
+  "content": "Section divider · The Endgame"
+ },
+ {
+  "page": 190,
+  "side": "verso",
+  "spread": "190–191",
+  "section": "X",
+  "sectionName": "The Endgame",
+  "template": "opener",
+  "content": "Opening essay · quote · field notes · contents"
+ },
+ {
+  "page": 191,
+  "side": "recto",
+  "spread": "190–191",
+  "section": "X",
+  "sectionName": "The Endgame",
+  "template": "commit-ready",
+  "content": "Commitment Readiness"
+ },
+ {
+  "page": 192,
+  "side": "verso",
+  "spread": "192–193",
+  "section": "X",
+  "sectionName": "The Endgame",
+  "template": "exclusivity",
+  "content": "The Exclusivity Conversation"
+ },
+ {
+  "page": 193,
+  "side": "recto",
+  "spread": "192–193",
+  "section": "X",
+  "sectionName": "The Endgame",
+  "template": "questions-1",
+  "content": "100 Questions Before Commitment (1/4)"
+ },
+ {
+  "page": 194,
+  "side": "verso",
+  "spread": "194–195",
+  "section": "X",
+  "sectionName": "The Endgame",
+  "template": "questions-2",
+  "content": "100 Questions Before Commitment (2/4)"
+ },
+ {
+  "page": 195,
+  "side": "recto",
+  "spread": "194–195",
+  "section": "X",
+  "sectionName": "The Endgame",
+  "template": "questions-3",
+  "content": "100 Questions Before Commitment (3/4)"
+ },
+ {
+  "page": 196,
+  "side": "verso",
+  "spread": "196–197",
+  "section": "X",
+  "sectionName": "The Endgame",
+  "template": "questions-4",
+  "content": "100 Questions Before Commitment (4/4)"
+ },
+ {
+  "page": 197,
+  "side": "recto",
+  "spread": "196–197",
+  "section": "X",
+  "sectionName": "The Endgame",
+  "template": "rel-agreement",
+  "content": "Relationship Agreement"
+ },
+ {
+  "page": 198,
+  "side": "verso",
+  "spread": "198–199",
+  "section": "X",
+  "sectionName": "The Endgame",
+  "template": "conflict-plan",
+  "content": "Conflict Resolution Plan"
+ },
+ {
+  "page": 199,
+  "side": "recto",
+  "spread": "198–199",
+  "section": "X",
+  "sectionName": "The Endgame",
+  "template": "goals",
+  "content": "Individual & Shared Goals"
+ },
+ {
+  "page": 200,
+  "side": "verso",
+  "spread": "200–201",
+  "section": "X",
+  "sectionName": "The Endgame",
+  "template": "checkin",
+  "content": "Relationship Check-In & Continuing to Date Each Other"
+ },
+ {
+  "page": 201,
+  "side": "recto",
+  "spread": "200–201",
+  "section": "E",
+  "sectionName": "To the Hopeful Romantic",
+  "template": "divider-E",
+  "content": "Section divider · To the Hopeful Romantic"
+ },
+ {
+  "page": 202,
+  "side": "verso",
+  "spread": "202–203",
+  "section": "E",
+  "sectionName": "To the Hopeful Romantic",
+  "template": "opener",
+  "content": "Opening essay · quote · field notes · contents"
+ },
+ {
+  "page": 203,
+  "side": "recto",
+  "spread": "202–203",
+  "section": "E",
+  "sectionName": "To the Hopeful Romantic",
+  "template": "letter",
+  "content": "Letter to Who I Was"
+ },
+ {
+  "page": 204,
+  "side": "verso",
+  "spread": "204–205",
+  "section": "E",
+  "sectionName": "To the Hopeful Romantic",
+  "template": "letter",
+  "content": "Letter to Who I Am Becoming"
+ },
+ {
+  "page": 205,
+  "side": "recto",
+  "spread": "204–205",
+  "section": "E",
+  "sectionName": "To the Hopeful Romantic",
+  "template": "letter-2",
+  "content": "Letter to My Future Lover (II)"
+ },
+ {
+  "page": 206,
+  "side": "verso",
+  "spread": "206–207",
+  "section": "E",
+  "sectionName": "To the Hopeful Romantic",
+  "template": "taught-me",
+  "content": "What This Journal Taught Me"
+ },
+ {
+  "page": 207,
+  "side": "recto",
+  "spread": "206–207",
+  "section": "E",
+  "sectionName": "To the Hopeful Romantic",
+  "template": "promises",
+  "content": "My Promises Moving Forward"
+ },
+ {
+  "page": 208,
+  "side": "verso",
+  "spread": "208–209",
+  "section": "E",
+  "sectionName": "To the Hopeful Romantic",
+  "template": "unwritten",
+  "content": "Unwritten Love Stories"
+ }
+]

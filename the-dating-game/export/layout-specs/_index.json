@@ -1,0 +1,647 @@
+[
+ {
+  "template": "prologue-open",
+  "page": 1,
+  "elements": 35
+ },
+ {
+  "template": "player-profile",
+  "page": 2,
+  "elements": 56
+ },
+ {
+  "template": "rules-of-game",
+  "page": 3,
+  "elements": 60
+ },
+ {
+  "template": "contract-self",
+  "page": 4,
+  "elements": 35
+ },
+ {
+  "template": "divider-I",
+  "page": 5,
+  "elements": 9
+ },
+ {
+  "template": "opener",
+  "page": 6,
+  "elements": 59
+ },
+ {
+  "template": "red-flags-own",
+  "page": 7,
+  "elements": 46
+ },
+ {
+  "template": "mirror-test-L",
+  "page": 8,
+  "elements": 22
+ },
+ {
+  "template": "mirror-test-R",
+  "page": 9,
+  "elements": 32
+ },
+ {
+  "template": "type-type",
+  "page": 10,
+  "elements": 33
+ },
+ {
+  "template": "shadow",
+  "page": 11,
+  "elements": 30
+ },
+ {
+  "template": "attachment-0",
+  "page": 12,
+  "elements": 53
+ },
+ {
+  "template": "attachment-1",
+  "page": 13,
+  "elements": 29
+ },
+ {
+  "template": "triggers",
+  "page": 14,
+  "elements": 65
+ },
+ {
+  "template": "audacity",
+  "page": 15,
+  "elements": 51
+ },
+ {
+  "template": "double-standards",
+  "page": 16,
+  "elements": 57
+ },
+ {
+  "template": "unlearning",
+  "page": 17,
+  "elements": 37
+ },
+ {
+  "template": "apology-0",
+  "page": 18,
+  "elements": 32
+ },
+ {
+  "template": "apology-1",
+  "page": 19,
+  "elements": 36
+ },
+ {
+  "template": "green-own-0",
+  "page": 20,
+  "elements": 42
+ },
+ {
+  "template": "green-own-1",
+  "page": 21,
+  "elements": 31
+ },
+ {
+  "template": "becoming-0",
+  "page": 22,
+  "elements": 29
+ },
+ {
+  "template": "becoming-1",
+  "page": 23,
+  "elements": 55
+ },
+ {
+  "template": "intermission",
+  "page": 24,
+  "elements": 23
+ },
+ {
+  "template": "mirror-check",
+  "page": 25,
+  "elements": 48
+ },
+ {
+  "template": "monthly",
+  "page": 26,
+  "elements": 49
+ },
+ {
+  "template": "closing",
+  "page": 27,
+  "elements": 24
+ },
+ {
+  "template": "freewrite",
+  "page": 28,
+  "elements": 10
+ },
+ {
+  "template": "divider-II",
+  "page": 29,
+  "elements": 10
+ },
+ {
+  "template": "non-negotiables",
+  "page": 31,
+  "elements": 76
+ },
+ {
+  "template": "negotiables-pref",
+  "page": 32,
+  "elements": 44
+ },
+ {
+  "template": "dealbreakers-ick",
+  "page": 33,
+  "elements": 42
+ },
+ {
+  "template": "red-reg",
+  "page": 34,
+  "elements": 65
+ },
+ {
+  "template": "yellow-reg",
+  "page": 35,
+  "elements": 65
+ },
+ {
+  "template": "green-reg",
+  "page": 36,
+  "elements": 64
+ },
+ {
+  "template": "gold-reg",
+  "page": 37,
+  "elements": 65
+ },
+ {
+  "template": "boundaries-control",
+  "page": 38,
+  "elements": 92
+ },
+ {
+  "template": "standards-entitlement",
+  "page": 39,
+  "elements": 57
+ },
+ {
+  "template": "ick-or-avoidance",
+  "page": 40,
+  "elements": 49
+ },
+ {
+  "template": "reciprocity",
+  "page": 41,
+  "elements": 58
+ },
+ {
+  "template": "divider-III",
+  "page": 45,
+  "elements": 9
+ },
+ {
+  "template": "case-index",
+  "page": 47,
+  "elements": 77
+ },
+ {
+  "template": "casefile-L",
+  "page": 48,
+  "elements": 44
+ },
+ {
+  "template": "casefile-R",
+  "page": 49,
+  "elements": 24
+ },
+ {
+  "template": "invoice",
+  "page": 52,
+  "elements": 55
+ },
+ {
+  "template": "potential-reality",
+  "page": 53,
+  "elements": 32
+ },
+ {
+  "template": "graveyard",
+  "page": 54,
+  "elements": 44
+ },
+ {
+  "template": "pattern-detector",
+  "page": 55,
+  "elements": 75
+ },
+ {
+  "template": "plot-twist",
+  "page": 56,
+  "elements": 49
+ },
+ {
+  "template": "exit-interview",
+  "page": 57,
+  "elements": 77
+ },
+ {
+  "template": "lessons-twice",
+  "page": 58,
+  "elements": 39
+ },
+ {
+  "template": "archive-wall",
+  "page": 59,
+  "elements": 30
+ },
+ {
+  "template": "divider-IV",
+  "page": 63,
+  "elements": 9
+ },
+ {
+  "template": "blueprint",
+  "page": 65,
+  "elements": 42
+ },
+ {
+  "template": "vision-L",
+  "page": 66,
+  "elements": 29
+ },
+ {
+  "template": "vision-R",
+  "page": 67,
+  "elements": 34
+ },
+ {
+  "template": "day-in-life",
+  "page": 68,
+  "elements": 43
+ },
+ {
+  "template": "feel-love",
+  "page": 69,
+  "elements": 54
+ },
+ {
+  "template": "shared-values",
+  "page": 70,
+  "elements": 63
+ },
+ {
+  "template": "home-create",
+  "page": 71,
+  "elements": 27
+ },
+ {
+  "template": "fantasy-compat",
+  "page": 72,
+  "elements": 42
+ },
+ {
+  "template": "letter-future",
+  "page": 73,
+  "elements": 16
+ },
+ {
+  "template": "contribution",
+  "page": 74,
+  "elements": 43
+ },
+ {
+  "template": "divider-V",
+  "page": 75,
+  "elements": 9
+ },
+ {
+  "template": "cosmic-blueprint",
+  "page": 77,
+  "elements": 51
+ },
+ {
+  "template": "big-three",
+  "page": 78,
+  "elements": 56
+ },
+ {
+  "template": "mercury",
+  "page": 79,
+  "elements": 51
+ },
+ {
+  "template": "venus",
+  "page": 80,
+  "elements": 43
+ },
+ {
+  "template": "mars",
+  "page": 81,
+  "elements": 56
+ },
+ {
+  "template": "elements",
+  "page": 82,
+  "elements": 62
+ },
+ {
+  "template": "cosmic-chart",
+  "page": 83,
+  "elements": 74
+ },
+ {
+  "template": "beyond-chart-0",
+  "page": 84,
+  "elements": 44
+ },
+ {
+  "template": "beyond-chart-1",
+  "page": 85,
+  "elements": 40
+ },
+ {
+  "template": "divider-VI",
+  "page": 87,
+  "elements": 9
+ },
+ {
+  "template": "dating-intentions",
+  "page": 89,
+  "elements": 45
+ },
+ {
+  "template": "readiness",
+  "page": 90,
+  "elements": 59
+ },
+ {
+  "template": "bingo",
+  "page": 91,
+  "elements": 86
+ },
+ {
+  "template": "audition-reversal",
+  "page": 92,
+  "elements": 59
+ },
+ {
+  "template": "starters",
+  "page": 93,
+  "elements": 47
+ },
+ {
+  "template": "chem-compat",
+  "page": 94,
+  "elements": 47
+ },
+ {
+  "template": "safety-plan",
+  "page": 95,
+  "elements": 54
+ },
+ {
+  "template": "without-losing",
+  "page": 96,
+  "elements": 52
+ },
+ {
+  "template": "divider-VII",
+  "page": 97,
+  "elements": 9
+ },
+ {
+  "template": "roster",
+  "page": 99,
+  "elements": 87
+ },
+ {
+  "template": "profile",
+  "page": 100,
+  "elements": 81
+ },
+ {
+  "template": "debrief",
+  "page": 101,
+  "elements": 83
+ },
+ {
+  "template": "words-actions",
+  "page": 156,
+  "elements": 71
+ },
+ {
+  "template": "delusion-detox",
+  "page": 157,
+  "elements": 55
+ },
+ {
+  "template": "butterflies",
+  "page": 158,
+  "elements": 71
+ },
+ {
+  "template": "progress-report",
+  "page": 159,
+  "elements": 139
+ },
+ {
+  "template": "monthly-recap",
+  "page": 160,
+  "elements": 50
+ },
+ {
+  "template": "divider-VIII",
+  "page": 161,
+  "elements": 9
+ },
+ {
+  "template": "court-rules",
+  "page": 163,
+  "elements": 42
+ },
+ {
+  "template": "courtroom-L",
+  "page": 164,
+  "elements": 33
+ },
+ {
+  "template": "courtroom-R",
+  "page": 165,
+  "elements": 35
+ },
+ {
+  "template": "projection",
+  "page": 166,
+  "elements": 54
+ },
+ {
+  "template": "intuition-anxiety",
+  "page": 167,
+  "elements": 49
+ },
+ {
+  "template": "unsent-text",
+  "page": 168,
+  "elements": 40
+ },
+ {
+  "template": "conflict-autopsy",
+  "page": 169,
+  "elements": 56
+ },
+ {
+  "template": "other-perspective",
+  "page": 170,
+  "elements": 43
+ },
+ {
+  "template": "repair-report",
+  "page": 171,
+  "elements": 49
+ },
+ {
+  "template": "avoiding",
+  "page": 172,
+  "elements": 60
+ },
+ {
+  "template": "divider-IX",
+  "page": 177,
+  "elements": 9
+ },
+ {
+  "template": "rejection-report",
+  "page": 179,
+  "elements": 52
+ },
+ {
+  "template": "crush-autopsy",
+  "page": 180,
+  "elements": 41
+ },
+ {
+  "template": "exit-interview-2",
+  "page": 181,
+  "elements": 42
+ },
+ {
+  "template": "never-said",
+  "page": 182,
+  "elements": 22
+ },
+ {
+  "template": "closure-no-convo",
+  "page": 183,
+  "elements": 37
+ },
+ {
+  "template": "miss-vs-had",
+  "page": 184,
+  "elements": 40
+ },
+ {
+  "template": "obituary",
+  "page": 185,
+  "elements": 27
+ },
+ {
+  "template": "returning",
+  "page": 186,
+  "elements": 54
+ },
+ {
+  "template": "permission",
+  "page": 187,
+  "elements": 30
+ },
+ {
+  "template": "divider-X",
+  "page": 189,
+  "elements": 9
+ },
+ {
+  "template": "commit-ready",
+  "page": 191,
+  "elements": 66
+ },
+ {
+  "template": "exclusivity",
+  "page": 192,
+  "elements": 45
+ },
+ {
+  "template": "questions-1",
+  "page": 193,
+  "elements": 170
+ },
+ {
+  "template": "questions-2",
+  "page": 194,
+  "elements": 170
+ },
+ {
+  "template": "questions-3",
+  "page": 195,
+  "elements": 121
+ },
+ {
+  "template": "questions-4",
+  "page": 196,
+  "elements": 121
+ },
+ {
+  "template": "rel-agreement",
+  "page": 197,
+  "elements": 51
+ },
+ {
+  "template": "conflict-plan",
+  "page": 198,
+  "elements": 62
+ },
+ {
+  "template": "goals",
+  "page": 199,
+  "elements": 58
+ },
+ {
+  "template": "checkin",
+  "page": 200,
+  "elements": 73
+ },
+ {
+  "template": "divider-E",
+  "page": 201,
+  "elements": 10
+ },
+ {
+  "template": "letter",
+  "page": 203,
+  "elements": 15
+ },
+ {
+  "template": "letter-2",
+  "page": 205,
+  "elements": 24
+ },
+ {
+  "template": "taught-me",
+  "page": 206,
+  "elements": 35
+ },
+ {
+  "template": "promises",
+  "page": 207,
+  "elements": 36
+ },
+ {
+  "template": "unwritten",
+  "page": 208,
+  "elements": 16
+ }
+]
