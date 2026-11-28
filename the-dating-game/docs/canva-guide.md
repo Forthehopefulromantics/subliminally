@@ -2,6 +2,11 @@
 
 **Rule:** every page is built from native Canva elements (text boxes, shapes, lines, tables, uploaded SVG vectors). Never place a screenshot of a page. The HTML prototype is the visual reference; `export/layout-specs/<template>.json` gives exact positions (inches from the trim's top-left), fonts, point sizes, colours and strokes for every element on each of the 129 unique templates; `build/gallery.html` shows them.
 
+## 0 · Fastest route: import the chunked PDFs (tested limits)
+Canva's official PDF import keeps text as **live text boxes** and shapes/lines as elements (limits per Canva Help: 500 pages, 300 MB, ~1,400 elements and images per file; fonts may be substituted, so check). Because 208 pages exceed the element cap, `export/canva-import/` holds the book split into ~9-page files (never splitting a spread): Canva home → **Upload → Upload files**. Then fix any substituted fonts (Bodoni Moda, Cormorant Garamond, Libre Baskerville, La Belle Aurore) and merge the files into one 7 × 10 in design.
+
+**What I tested via the Canva connector:** uploading a PDF through the API stores it only as a file asset, and the connector's AI "create design from reference" produced a generic one-page document with the right words but none of the layout. So the import must be done in the Canva app itself. After importing, use sections 1–3 below to turn imported pages into reusable components (brand kit, text styles, master pages, Bulk Create for the Profile/Date pages).
+
 ## 1 · One-time setup
 1. **Custom size 7 × 10 in.** In Canva: *File → View settings → Show print bleed* (0.125 in). Pull full-bleed backgrounds (dividers) out to the bleed edge.
 2. **Brand Kit:** add the six hex colours (#671D35, #B92B42, #EAB0C0, #F8EFDF, #B69860, #30232A) plus #FDF9F1 (paper) and #4F7D5C (green flag). Fonts: Cormorant Garamond, Bodoni Moda, Libre Baskerville, La Belle Aurore, Mrs Saint Delafield (all in Canva's library).
