@@ -19,13 +19,17 @@
     "test:affirmations": "node scripts/affirmation-timeline-test.cjs",
     "test:layers-lyrics": "node scripts/layers-lyrics-e2e.cjs",
     "test:lifecycle": "node scripts/audio-lifecycle-test.cjs",
-    "test:unit": "npm run test:rituals && npm run test:faith && npm run test:checkout && npm run test:mix && npm run test:frequency-layers && npm run test:affirmations && npm run test:lifecycle && npm run test:take-sync && npm run test:marketing-sync && npm run test:echo",
+    "test:unit": "npm run test:rituals && npm run test:faith && npm run test:checkout && npm run test:mix && npm run test:frequency-layers && npm run test:affirmations && npm run test:lifecycle && npm run test:take-sync && npm run test:marketing-sync && npm run test:echo && npm run test:os-core",
     "test:take-sync": "node scripts/take-sync-test.cjs",
     "test:own-voice-100": "node scripts/own-voice-100-e2e.cjs",
     "test:serenity-e2e": "node scripts/serenity-e2e.cjs",
     "test:marketing-sync": "node scripts/marketing-sync-test.mjs",
     "test:echo": "node scripts/voice-echo-test.cjs",
-    "test:echo-e2e": "node scripts/voice-echo-e2e.cjs"
+    "test:echo-e2e": "node scripts/voice-echo-e2e.cjs",
+    "test:os-core": "node --no-warnings scripts/os-core-test.mjs",
+    "test:os-schema": "node --no-warnings scripts/os-schema-test.mjs",
+    "test:os-e2e": "node --no-warnings scripts/os-e2e.cjs",
+    "os:dev": "node scripts/os-dev-server.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",
