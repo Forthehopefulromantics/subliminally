@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /os/
 
 Sitemap: https://www.subliminallybyfthr.com/sitemap.xml
