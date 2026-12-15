@@ -52,8 +52,8 @@ function renderMyLibraryState(){
 }
 /* ---------- interactive science quiz ---------- */
 const REPROGRAM_ANSWERS = {
-  sleep: `<b>On sleep specifically:</b> the research on the pre-sleep window is genuinely one of the stronger pieces here. As you drift toward sleep, the brain shifts out of tight critical-analysis mode — it's the same territory where racing, looping thoughts tend to feel loudest. A calm, repeated line in your own voice, layered under a steady tone, gives that same drowsy window something gentler to loop on instead. Try a longer Ritual session timed right as you're winding down, not after you're already trying to force sleep.`,
-  confidence: `<b>On confidence:</b> this leans hardest on the self-referential processing point — information framed as being about you, in your own voice, tends to get encoded more deeply than the same words from someone else. That's a real finding behind why journaling and self-talk work as tools at all. Repetition strengthens whichever pathway gets used, so the actual mechanism here is closer to "practice" than "magic" — which is honestly a better guarantee.`,
+  sleep: `<b>On sleep specifically:</b> many people find the pre-sleep window a natural moment for this, though the research on it is still developing. As you drift toward sleep, thoughts often turn looping and loud. A calm, repeated line in your own voice, layered under a steady tone, gives that same drowsy window something gentler to loop on instead. Try a longer Ritual session timed right as you're winding down, not after you're already trying to force sleep.`,
+  confidence: `<b>On confidence:</b> this leans hardest on the self-referential processing point — information framed as being about you, in your own voice, tends to get encoded more deeply than the same words from someone else. That's a real finding behind why journaling and self-talk work as tools at all. Repetition strengthens whichever pathway gets used, so the actual mechanism here is closer to "practice" than "magic" — which is why we describe it as a practice, not a promise.`,
   anxiety: `<b>On anxious, looping thoughts:</b> the honest framing is that this won't out-argue a racing mind mid-spiral — nothing bypasses your conscious mind that easily, despite what "subliminal" branding often implies. What it can do is give the pre-sleep window, when filtering naturally eases, something calmer to loop on instead of the same worry track. Pair a grounding frequency with a slower, present-tense line, and keep expectations realistic: this is a nightly practice, not a single-session fix.`,
   relationships: `<b>On relationships — with others or with yourself:</b> repetition and self-talk research both point to the same place: how you talk to yourself, repeatedly, shapes the baseline you bring into other relationships. There's nothing here that replaces communication or therapy where that's needed — but a consistent, calm, self-directed practice is a reasonable complement to that work, not a substitute for it.`
 };
@@ -136,6 +136,34 @@ function showMarketingHome(){
   window.scrollTo(0,0);
   history.pushState({ page:'home' }, '', location.pathname);
 }
+/* ---------- the two calls to action on the marketing home ----------
+   "Start Your Journey" is the one primary action: it opens sign-up for a new
+   visitor and simply takes a signed-in one to Today, so a returning member who
+   lands on the front door is never asked to create an account they have.
+   "Explore Ritual" is the quiet second step: it scrolls to the plans, with the
+   Ritual card spotlighted, and asks nothing of anyone.
+   Both report which part of the page they were tapped from, through the same
+   channel the paywall events use, so the path from visit to sign-up to plan can
+   be read off later. */
+function trackHome(event, where){
+  const payload = { event, where: where || 'home', at: new Date().toISOString() };
+  try { if (Array.isArray(window.subliminallyEvents)) window.subliminallyEvents.push(payload); } catch(e){}
+  try { window.dispatchEvent(new CustomEvent('subliminally:analytics', { detail: payload })); } catch(e){}
+  if (Array.isArray(window.dataLayer)) window.dataLayer.push(payload);
+  if (typeof window.gtag === 'function') window.gtag('event', event, payload);
+}
+function startJourney(where){
+  trackHome('start_journey_clicked', where);
+  if (currentUser){ showTodayPage(); return; }
+  openAuthModal('signup');
+}
+function exploreRitual(where){
+  trackHome('explore_ritual_clicked', where);
+  if (document.body.hasAttribute('data-view')) showMarketingHome();
+  goTo('pricing');
+  if (typeof spotlightPlanCard === 'function') setTimeout(() => spotlightPlanCard('ritual'), 500);
+}
+
 /* "Home" means Today once you're signed in, and the marketing page if not. */
 function goHome(){
   if (currentUser){ showTodayPage(); return; }
