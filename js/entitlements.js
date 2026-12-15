@@ -43,10 +43,10 @@ const FEATURES = {
                        why: 'Long enough to fall asleep to — included on every free account.' },
   subliminal_1hr:    { minutes: 60,  name: '1-hour sessions', page: 'builder',
                        headline: 'Let it run for an hour ✦',
-                       why: 'An hour carries you past the point where you stop listening and start absorbing — the drowsy window is where this work lands.' },
+                       why: 'An hour is long enough to settle in and let the session play on while you drift off, without watching the clock.' },
   subliminal_2hr:    { minutes: 120, name: '2-hour sessions', page: 'builder',
                        headline: 'Two hours, all the way under ✦',
-                       why: 'Long enough to cover a full sleep cycle, so your affirmations are still playing when your mind is at its most open.' },
+                       why: 'Long enough for the session to keep playing while you fall asleep, so it is not over before you are.' },
   subliminal_4hr:    { minutes: 240, name: '4-hour sessions', page: 'builder',
                        headline: 'Half the night, in your own voice ✦',
                        why: 'Four hours means you never wake up to silence halfway through — the session is still there when you turn over.' },
@@ -463,6 +463,7 @@ function upgradeCardMarkup(tier){
     <h3>${pwEscape(b.headline)}</h3>
     <p>${pwEscape(b.body)}</p>
     <button type="button" class="btn btn-ghost" onclick="openUpgradeModal('${b.feature}', { trigger:'discovery_card' })">Explore ${pwEscape(PLANS[needed].label)}</button>
+    <button type="button" class="plan-limit-cta" onclick="exploreRitual('today_card')">Compare Free and ${pwEscape(PLANS[needed].label)}</button>
   </div>`;
 }
 /* Drawn on Today, low down, and only ever one. Hidden entirely on Ritual. */

@@ -549,19 +549,21 @@ async function applyPricingVisibility(){
   const toggle = document.getElementById('billingToggle');
   const thanks = document.getElementById('pricingRitualThanks');
   const footnote = document.getElementById('pricingFootnote');
+  const compare = document.getElementById('planCompare');
   const manageSub = document.getElementById('pricingManageSub');
   if (!cards.ritual) return; // pricing markup not present yet
 
   Object.values(cards).forEach(c => { if (c) c.style.display = ''; });
   const freeBtn = document.getElementById('priceCardFreeBtn');
   if (currentUser){ freeBtn.textContent = 'Your current plan'; freeBtn.disabled = true; }
-  else { freeBtn.textContent = 'Create a free account'; freeBtn.disabled = false; }
+  else { freeBtn.textContent = 'Start free'; freeBtn.disabled = false; }
 
   if (myTier === 'ritual'){
     head.style.display = 'none';
     grid.style.display = 'none';
     toggle.style.display = 'none';
     footnote.style.display = 'none';
+    if (compare) compare.style.display = 'none';
     thanks.style.display = 'block';
     manageSub.style.display = 'block';
     return;
@@ -572,9 +574,10 @@ async function applyPricingVisibility(){
   grid.style.display = 'grid';
   toggle.style.display = 'flex';
   footnote.style.display = 'block';
+  if (compare) compare.style.display = '';
   grid.classList.remove('centered');
-  document.getElementById('pricingHeading').textContent = 'Your all in one wellness app';
-  document.getElementById('pricingSub').textContent = 'Start free with personalized subliminals. Ritualize your mornings and nights — journal, habits, EFT and all-night sessions — on Ritual.';
+  document.getElementById('pricingHeading').textContent = 'Start free. Go deeper with Ritual.';
+  document.getElementById('pricingSub').textContent = 'Free gives you personalized affirmations in your own voice. Ritual adds the daily practice around them — habits, journal, visualization and all-night sessions — when you are ready for it.';
   manageSub.style.display = 'none';
 }
 
