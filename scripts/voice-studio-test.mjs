@@ -479,7 +479,7 @@ await callTts({ voiceKey: 'serenity', lines: [LINES[0] + 'y'] });
 check('a sixth failure inside the hour does not send another', emails.length, 1);
 
 /* the report from the browser */
-const { default: ttsReport } = await import(new URL('../api/tts-report.js', import.meta.url).href);
+const { default: ttsReport } = await import(new URL('../lib/tts-report.js', import.meta.url).href);
 reset();
 let rr = mockRes();
 await ttsReport({ method: 'POST', headers: { authorization: 'Bearer good-token' }, body: { code: 'audio_empty', stage: 'verify', voiceKey: 'serenity', text: 'I am safe.' } }, rr);

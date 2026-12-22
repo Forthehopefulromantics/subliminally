@@ -39,12 +39,18 @@ import {
   rateLimitFor, recordGenerations, rememberClip, signClipUrl, storagePathFor, touchClips, uploadClip,
 } from '../lib/tts-store.js';
 import { maybeAlertAdmin, recordFailure } from '../lib/tts-diagnostics.js';
+import reportHandler from '../lib/tts-report.js';
 
 /* Generating several lines takes longer than the default ceiling allows, and a
    function cut off half way through has spent the credits without keeping the
    audio. The browser also batches (see TTS_LINES_PER_REQUEST in js/builder.js), so
    this is headroom rather than something a normal request uses. */
 export const config = { maxDuration: 60 };
+
+function isReportRequest(req) {
+  try { return new URL(req.url || '', 'http://local').searchParams.get('report') === '1'; }
+  catch { return false; }
+}
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 
@@ -123,6 +129,9 @@ async function resolveVoice(userId, requested) {
 }
 
 export default async function handler(req, res) {
+  /* /api/tts-report is rewritten to /api/tts?report=1 (vercel.json), so the browser's
+     fault reports share this function instead of costing a function of their own. */
+  if (isReportRequest(req)) return reportHandler(req, res);
   const startedAt = Date.now();
   if (applyCors(req, res)) return;
   if (req.method !== 'POST') { res.status(405).json({ error: 'method_not_allowed' }); return; }
