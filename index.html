@@ -130,6 +130,7 @@
   .motto b{ color:var(--candle); font-weight:500; }
   h1{ font-family:var(--serif); font-weight:500; font-size:clamp(30px,5.6vw,56px); line-height:1.1; color:var(--moonlight); max-width:780px; }
   h1 em{ font-style:italic; color:var(--candle); }
+  @media (max-width:360px){ .hero h1{ font-size:25px; } }  /* keeps "You Know You Can Be." on one line on the smallest phones */
   .hero-sub{ font-size:16px; color:var(--haze); max-width:500px; }
   .hero-ctas{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
   .hero-note{ font-size:12.5px; color:var(--haze); max-width:430px; line-height:1.7; margin-top:6px; }
@@ -2901,7 +2902,7 @@
   <div class="hero-bg"><img src="img/hero.jpg" alt="" aria-hidden="true"></div>
   <div class="orb-wrap" aria-hidden="true"><div class="orb"></div></div>
   <div class="hero-tagline">Envision it. Believe it. Build it.</div>
-  <h1>Become<br><em>the Person You Know You Can Be.</em></h1>
+  <h1>Become the Person<br><em>You Know You Can Be.</em></h1>
   <p class="hero-sub">Create personalized affirmations, design your ideal life, build intentional habits, and collect evidence of your growth — all in one place.</p>
   <div class="hero-ctas">
     <button class="btn btn-primary" onclick="startJourney('hero')">Start Your Journey</button>
