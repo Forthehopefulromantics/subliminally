@@ -44,18 +44,26 @@ async function renderMandalaState(){
   paintMandala();
 }
 
+/* Newest load wins, as in evidence.js: an older, slower load must never put back
+   a step that was just cleared. */
+let mLoadSeq = 0;
 async function loadMandala(){
-  mPlan = null; mNodes = []; mCounts = {};
+  const mine = ++mLoadSeq;
   const { data: plans, error } = await sb.from('mandala_plans').select('*').eq('archived', false).order('created_at', { ascending: true }).limit(1);
+  if (mine !== mLoadSeq) return;
   if (error){ mMsg("Couldn't load your plan — check your connection.", 'err'); return; }
-  mPlan = plans && plans[0] || null;
-  if (!mPlan) return;
-  const { data: nodes } = await sb.from('mandala_nodes').select('*').eq('plan_id', mPlan.id);
-  mNodes = nodes || [];
-  try {
-    const { data: ev } = await sb.from('evidence_entries').select('id,mandala_node_id');
-    (ev || []).forEach(e => { if (e.mandala_node_id) mCounts[e.mandala_node_id] = (mCounts[e.mandala_node_id] || 0) + 1; });
-  } catch(e){}
+  const plan = plans && plans[0] || null;
+  let nodes = [], counts = {};
+  if (plan){
+    const r = await sb.from('mandala_nodes').select('*').eq('plan_id', plan.id);
+    nodes = r.data || [];
+    try {
+      const { data: ev } = await sb.from('evidence_entries').select('id,mandala_node_id');
+      (ev || []).forEach(e => { if (e.mandala_node_id) counts[e.mandala_node_id] = (counts[e.mandala_node_id] || 0) + 1; });
+    } catch(e){}
+  }
+  if (mine !== mLoadSeq) return;
+  mPlan = plan; mNodes = nodes; mCounts = counts;
 }
 
 async function startMandalaPlan(){

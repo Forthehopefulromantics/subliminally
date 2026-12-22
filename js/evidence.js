@@ -57,17 +57,25 @@ async function renderEvidenceState(){
   setEvidenceTab(evTab);
 }
 
+/* Only the newest load may write the cache. Two loads can be in flight at once
+   (opening the page, a save, a delete), and the slower, older one used to land
+   last and put back a row that had just been deleted. */
+let evLoadSeq = 0;
 async function loadEvidence(){
   if (!sb || !currentUser) return;
+  const mine = ++evLoadSeq;
   const { data, error } = await sb.from('evidence_entries').select('*').order('occurred_on', { ascending: false });
+  if (mine !== evLoadSeq) return;
   if (error){ evEntries = []; evMsg("Couldn't load your evidence — check your connection and try again.", 'err'); return; }
-  evEntries = data || []; evLoaded = true;
-  const paths = evEntries.filter(e => e.photo_path).map(e => e.photo_path);
-  evPhotoUrls = {};
+  const entries = data || [];
+  const paths = entries.filter(e => e.photo_path).map(e => e.photo_path);
+  const urls = {};
   if (paths.length){
     const { data: signed } = await sb.storage.from(EV_PHOTO_BUCKET).createSignedUrls(paths, 3600);
-    (signed || []).forEach(x => { if (x.signedUrl) evPhotoUrls[x.path] = x.signedUrl; });
+    (signed || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; });
+    if (mine !== evLoadSeq) return;
   }
+  evEntries = entries; evLoaded = true; evPhotoUrls = urls;
   await evLoadMandalaChoices();
 }
 
@@ -184,6 +192,7 @@ async function submitEvidence(ev){
       }
     }
     const edited = !!evEditingId; evEditingId = null; evPendingGoal = null;
+    evWithdrawResults = null; paintWithdrawResults();   // results hold copies of entries; an edit makes them stale
     await loadEvidence();
     renderEvidenceDeposit();
     renderEvidenceCount();
@@ -203,6 +212,8 @@ async function deleteEvidence(id){
   if (error){ evMsg("Couldn't delete that — try again.", 'err'); return; }
   if (e.photo_path) await sb.storage.from(EV_PHOTO_BUCKET).remove([e.photo_path]);
   if (evShown && evShown.id === id) evShown = null;
+  evEntries = evEntries.filter(x => x.id !== id);   // gone from the screen now, whatever load is still in flight
+  evWithdrawResults = null; paintWithdrawResults();   // and never left showing in the Withdraw tab
   await loadEvidence(); setEvidenceTab(evTab);
   evMsg('Deleted.', 'ok');
 }

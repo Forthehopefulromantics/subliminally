@@ -146,8 +146,10 @@ const noHScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= 
     assert.equal((await rows(p, 'evidence_entries')).find(x => x.id === 'e2').title, '31 mornings in a row');
     await p.click('#evidencePanel .journal-tabs button[data-evtab="all"]');
     await p.locator('.ev-card[data-id="e2"] button:has-text("Delete")').click();
-    await p.waitForFunction(() => !(document.querySelector('.ev-card[data-id="e2"]')));
+    await p.waitForFunction(() => !(document.querySelector('#evAllList .ev-card[data-id="e2"]')));
     assert.equal((await rows(p, 'evidence_entries')).length, 3);
+    /* a deleted entry must not linger anywhere on the page, e.g. in the Withdraw results */
+    assert.equal(await p.locator('.ev-card[data-id="e2"]').count(), 0, 'deleted evidence is gone from every tab');
     assert.ok(await noHScroll(p), 'no sideways scroll ' + tag);
     ok(++n, `${tag}: search, filter, edit, delete`);
 
