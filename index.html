@@ -662,7 +662,11 @@
      marketing home — that's where the "too busy" was coming from. */
   body:not([data-view]) #flow-section,
   body[data-view="build"] > nav ~ section:not(#flow-section),
+  body[data-view="evidence"] > nav ~ section:not(#evidence),
+  body[data-view="mandala"] > nav ~ section:not(#mandala),
   body[data-view="reprogram"] > nav ~ section:not(#reprogram){ display:none !important; }
+  body[data-view="evidence"] > footer,
+  body[data-view="mandala"] > footer,
   body[data-view="profile"] > footer,
   body[data-view="library"] > footer,
   body[data-view="journal"] > footer,
@@ -678,6 +682,8 @@
   body:not([data-view="journal"]) #journal{ display:none !important; }
   body:not([data-view="rituals"]) #rituals{ display:none !important; }
   body:not([data-view="reprogram"]) #reprogram{ display:none !important; }
+  body:not([data-view="evidence"]) #evidence{ display:none !important; }
+  body:not([data-view="mandala"]) #mandala{ display:none !important; }
 
   /* ---- the Sanctuary ----
      The stage is exactly the ratio of the artwork and is never cropped, which
@@ -2488,6 +2494,79 @@
     .sess-card:active, .avatar-opt:active, .av-opt:active{ transform:none; }
     .record-line-loading{ animation:none; }
   }
+
+  /* ---- Evidence Bank + Mandala Life Plan ---- */
+  .ev-prompt{ font-family:var(--serif); font-size:19px; color:var(--moonlight); text-align:center; margin:4px auto 18px; max-width:460px; line-height:1.4; }
+  .ev-count{ text-align:center; font-size:12.5px; color:var(--haze); margin:-14px 0 18px; min-height:16px; }
+  .ev-form, .md-editor{ display:flex; flex-direction:column; gap:14px; text-align:left; }
+  .ev-field{ display:flex; flex-direction:column; gap:6px; font-size:12.5px; color:var(--haze); flex:1; min-width:0; }
+  .ev-field em{ font-style:normal; opacity:.7; }
+  .ev-field input, .ev-field textarea, .ev-field select, .ev-ask input, .ev-filters input, .ev-filters select, .md-start textarea{
+    width:100%; background:var(--veil); border:1px solid var(--dusk); border-radius:14px; padding:12px 14px; color:var(--moonlight); font:inherit; font-size:15px; }
+  .ev-field input:focus, .ev-field textarea:focus, .ev-field select:focus, .ev-ask input:focus{ outline:none; border-color:var(--lilac); }
+  .ev-row{ display:flex; gap:12px; } .ev-row > *{ min-width:0; }
+  .ev-actions{ display:flex; flex-wrap:wrap; gap:10px; }
+  .ev-hint, .md-hint{ font-size:12.5px; color:var(--haze); text-align:center; }
+  .ev-photo-keep{ display:flex; align-items:center; gap:12px; font-size:12px; color:var(--haze); }
+  .ev-photo-keep img{ width:56px; height:56px; object-fit:cover; border-radius:10px; }
+  .ev-ask{ display:flex; gap:10px; margin-bottom:12px; }
+  .ev-chips{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:22px; }
+  .ev-chip, .ev-tag{ background:rgba(185,167,232,0.12); color:var(--lilac); border:1px solid rgba(185,167,232,0.25); border-radius:999px; padding:7px 14px; font-size:12.5px; cursor:pointer; }
+  .ev-chip-random{ background:rgba(227,190,127,0.12); color:var(--candle); border-color:rgba(227,190,127,0.3); }
+  .ev-tag{ padding:3px 10px; font-size:11.5px; }
+  .ev-result-head{ font-size:12.5px; color:var(--haze); text-align:center; margin-bottom:12px; }
+  .ev-list{ display:flex; flex-direction:column; gap:14px; }
+  .ev-card{ background:var(--veil); border:1px solid var(--dusk); border-radius:20px; padding:18px 20px; }
+  .ev-card-big{ padding:26px 24px; border-color:rgba(227,190,127,0.35); }
+  .ev-card h4{ font-family:var(--serif); font-weight:500; font-size:18px; color:var(--moonlight); margin:4px 0 6px; }
+  .ev-card p{ font-size:14px; color:var(--moonlight); opacity:.88; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .ev-card-meta{ font-size:11.5px; color:var(--haze); display:flex; gap:6px; flex-wrap:wrap; }
+  .ev-photo{ width:100%; max-height:260px; object-fit:cover; border-radius:14px; margin-bottom:12px; }
+  .ev-tags{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .ev-linked{ font-size:12px; color:var(--candle); margin-top:8px; }
+  .ev-card-actions{ display:flex; gap:8px; margin-top:14px; }
+  .ev-note{ font-size:12px; color:var(--haze); text-align:center; margin:14px 0; }
+  .ev-empty{ text-align:center; background:var(--veil); border:1px solid var(--dusk); border-radius:20px; padding:30px 22px; }
+  .ev-empty h4{ font-family:var(--serif); font-weight:500; font-size:18px; color:var(--moonlight); }
+  .ev-empty p{ font-size:13.5px; color:var(--haze); margin:8px auto 16px; max-width:360px; }
+  .ev-filters{ display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
+  #evidence .journal-panel, #mandala .journal-panel{ max-width:620px; }
+  .md-start{ text-align:center; display:flex; flex-direction:column; gap:14px; align-items:center; }
+  .md-start h3{ font-family:var(--serif); font-weight:500; font-size:22px; color:var(--moonlight); }
+  .md-start p{ font-size:13.5px; color:var(--haze); max-width:420px; }
+  .md-summary{ text-align:center; font-size:13px; color:var(--haze); margin-bottom:14px; }
+  .md-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; max-width:560px; margin:0 auto; }
+  .md-cell{ aspect-ratio:1/1; border-radius:18px; background:var(--veil); border:1px solid var(--dusk); color:var(--moonlight); padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; min-width:0; overflow:hidden; font:inherit; }
+  button.md-cell{ cursor:pointer; transition:border-color .2s, transform .2s; }
+  button.md-cell:hover{ border-color:var(--lilac); transform:translateY(-2px); }
+  .md-cat{ color:var(--lilac); }
+  .md-cell-title{ font-size:clamp(11px, 3.1vw, 14px); line-height:1.25; color:var(--moonlight); overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .md-cell-sub{ font-size:clamp(9.5px, 2.6vw, 11.5px); color:var(--haze); }
+  .md-cell-kicker{ font-size:10px; text-transform:uppercase; letter-spacing:.12em; color:var(--candle); }
+  .md-cell-vision{ font-family:var(--serif); font-size:clamp(11px, 3.2vw, 15px); line-height:1.3; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; }
+  .md-center{ background:rgba(227,190,127,0.09); border-color:rgba(227,190,127,0.38); }
+  .md-link, .md-back{ background:none; border:none; color:var(--lilac); font-size:11.5px; cursor:pointer; text-decoration:underline; padding:2px; }
+  .md-back{ display:block; margin:0 auto 12px; font-size:13px; text-decoration:none; }
+  .md-empty{ border-style:dashed; background:transparent; }
+  .md-plus{ font-size:22px; color:var(--haze); line-height:1; }
+  .md-done{ border-color:rgba(227,190,127,0.5); } .md-done .md-cell-title{ opacity:.7; text-decoration:line-through; }
+  .md-check{ color:var(--candle); font-size:15px; min-height:18px; line-height:1; }
+  .md-overdue{ border-color:rgba(227,154,154,.45); }
+  .md-active{ border-color:var(--lilac); box-shadow:0 0 0 2px rgba(185,167,232,.25); }
+  .md-ring{ color:var(--candle); }
+  .md-editor{ max-width:560px; margin:18px auto 0; background:var(--veil); border:1px solid var(--dusk); border-radius:20px; padding:20px; }
+  .md-donerow{ display:flex; align-items:center; gap:10px; font-size:14px; color:var(--moonlight); }
+  .md-donerow input{ width:20px; height:20px; accent-color:var(--candle); }
+  .md-tools{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:22px; }
+  #mandalaPrint{ display:none; }
+  @media print{
+    body.mandala-printing > *:not(#mandalaPrint){ display:none !important; }
+    body.mandala-printing #mandalaPrint{ display:block !important; color:#000; background:#fff; padding:24px; font-family:Georgia, serif; }
+    body.mandala-printing{ background:#fff !important; }
+    body.mandala-printing::before, body.mandala-printing::after{ display:none !important; }
+    #mandalaPrint h1{ font-size:24px; } #mandalaPrint h2{ font-size:16px; margin-top:16px; } #mandalaPrint li{ margin:4px 0; list-style:none; }
+  }
+  @media (max-width:420px){ .ev-row{ flex-direction:column; } .ev-ask{ flex-direction:column; } .md-grid{ gap:6px; } .md-cell{ border-radius:14px; padding:5px; } }
 </style>
 </head>
 <body>
@@ -2795,6 +2874,8 @@
     <div class="today-links">
       <button onclick="showJournalPage()">Journal</button>
       <button onclick="showRitualsPage()">Rituals</button>
+      <button onclick="showEvidencePage()">Evidence Bank</button>
+      <button onclick="showMandalaPage()">Life Plan</button>
       <button onclick="showLibraryPage()">Subliminals</button>
       <button onclick="showReprogramPage()">The Science</button>
       <button onclick="showProfilePage()">Profile</button>
@@ -3581,6 +3662,70 @@
   </div>
 </section>
 
+<!-- ============ EVIDENCE BANK + MANDALA LIFE PLAN (Ritual) ============ -->
+<section class="journal-section" id="evidence">
+  <div class="wrap page-head">
+    <a href="#" class="profile-page-back" onclick="goHome(); return false;">← Back to Subliminally</a>
+    <div class="section-head">
+      <div class="eyebrow">Evidence Bank</div>
+      <h2>Deposit when you’re confident. Withdraw when you’re doubtful.</h2>
+      <p>Real proof of what you’ve done and who you’re becoming — kept private, and yours to take back out.</p>
+    </div>
+    <div id="evidenceLocked" class="journal-locked" style="display:none;">
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <h3>Keep the proof</h3>
+      <p>Deposit real evidence of your capabilities, and withdraw it when you doubt yourself. Log in or create an account to start.</p>
+      <button class="btn btn-primary" onclick="openAuthModal()">Log in or create an account</button>
+    </div>
+    <div id="evidenceUpgrade" class="journal-locked" style="display:none;">
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <h3>The Evidence Bank is part of Ritual</h3>
+      <p id="evidenceUpgradeText"></p>
+      <button class="btn btn-primary" onclick="openUpgradeModal('evidence_bank', { trigger:'evidence_panel' })">See what Ritual adds ✦</button>
+    </div>
+    <div id="evidencePanel" class="journal-panel" style="display:none;">
+      <div class="journal-tabs" style="max-width:420px;">
+        <button class="active" data-evtab="deposit" onclick="setEvidenceTab('deposit')">Deposit</button>
+        <button data-evtab="withdraw" onclick="setEvidenceTab('withdraw')">Withdraw</button>
+        <button data-evtab="all" onclick="setEvidenceTab('all')">All evidence</button>
+      </div>
+      <div class="ev-count" id="evidenceCount"></div>
+      <div class="save-msg" id="evMsg" role="status" aria-live="polite" style="text-align:center;"></div>
+      <div id="evTab_deposit"></div>
+      <div id="evTab_withdraw" style="display:none;"></div>
+      <div id="evTab_all" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<section class="journal-section" id="mandala">
+  <div class="wrap page-head">
+    <a href="#" class="profile-page-back" onclick="goHome(); return false;">← Back to Subliminally</a>
+    <div class="section-head">
+      <div class="eyebrow">Mandala Life Plan</div>
+      <h2>Your vision, in eight areas of life</h2>
+      <p>One vision in the middle, eight areas around it, and up to sixty-four steps you can actually take.</p>
+    </div>
+    <div id="mandalaLocked" class="journal-locked" style="display:none;">
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <h3>Turn your vision into steps</h3>
+      <p>Build a private life plan around one central vision. Log in or create an account to start.</p>
+      <button class="btn btn-primary" onclick="openAuthModal()">Log in or create an account</button>
+    </div>
+    <div id="mandalaUpgrade" class="journal-locked" style="display:none;">
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <h3>The Mandala Life Plan is part of Ritual</h3>
+      <p id="mandalaUpgradeText"></p>
+      <button class="btn btn-primary" onclick="openUpgradeModal('mandala_plan', { trigger:'mandala_panel' })">See what Ritual adds ✦</button>
+    </div>
+    <div id="mandalaPanel" class="journal-panel" style="display:none;">
+      <div class="save-msg" id="mdMsg" role="status" aria-live="polite" style="text-align:center;"></div>
+      <div id="mandalaBody"></div>
+    </div>
+    <div id="mandalaPrint" aria-hidden="true"></div>
+  </div>
+</section>
+
 <!-- ============ RITUALS: daily log calendar + morning/night habits ============ -->
 <section class="journal-section" id="rituals">
   <div class="wrap page-head">
@@ -4028,6 +4173,10 @@
 <script src="js/player.js?v=20261015a"></script>
 <script src="js/audio-editor.js?v=20261015a"></script>
 <script src="js/journal.js"></script>
+<script src="js/evidence-logic.js?v=20261201a"></script>
+<script src="js/mandala-logic.js?v=20261201a"></script>
+<script src="js/evidence.js?v=20261201a"></script>
+<script src="js/mandala.js?v=20261201a"></script>
 <script src="js/habits.js"></script>
 <script src="js/habit-onboarding.js"></script>
 <script src="js/sanctuary.js"></script>

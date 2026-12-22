@@ -23,9 +23,12 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
 
-const STORAGE_BUCKETS = ['recordings', 'avatars', 'custom-tracks', 'journal-photos', 'voice-notes', 'tts-cache'];
+const STORAGE_BUCKETS = ['recordings', 'avatars', 'custom-tracks', 'journal-photos', 'voice-notes', 'tts-cache', 'evidence-photos'];
 // [table, column that holds the user's id]
 const USER_TABLES = [
+  ['evidence_entries', 'user_id'],
+  ['mandala_nodes', 'user_id'],
+  ['mandala_plans', 'user_id'],
   ['habit_checkins', 'user_id'],
   ['habits', 'user_id'],
   ['journal_photos', 'user_id'],

@@ -19,13 +19,19 @@
     "test:affirmations": "node scripts/affirmation-timeline-test.cjs",
     "test:layers-lyrics": "node scripts/layers-lyrics-e2e.cjs",
     "test:lifecycle": "node scripts/audio-lifecycle-test.cjs",
-    "test:unit": "npm run test:rituals && npm run test:faith && npm run test:checkout && npm run test:mix && npm run test:frequency-layers && npm run test:affirmations && npm run test:lifecycle && npm run test:take-sync && npm run test:marketing-sync && npm run test:echo",
+    "test:unit": "npm run test:rituals && npm run test:faith && npm run test:checkout && npm run test:mix && npm run test:frequency-layers && npm run test:affirmations && npm run test:lifecycle && npm run test:take-sync && npm run test:marketing-sync && npm run test:echo && npm run test:evidence && npm run test:mandala && npm run test:life-plan-security && npm run test:delete-account",
     "test:take-sync": "node scripts/take-sync-test.cjs",
     "test:own-voice-100": "node scripts/own-voice-100-e2e.cjs",
     "test:serenity-e2e": "node scripts/serenity-e2e.cjs",
     "test:marketing-sync": "node scripts/marketing-sync-test.mjs",
     "test:echo": "node scripts/voice-echo-test.cjs",
-    "test:echo-e2e": "node scripts/voice-echo-e2e.cjs"
+    "test:echo-e2e": "node scripts/voice-echo-e2e.cjs",
+    "test:evidence": "node scripts/evidence-bank-test.cjs",
+    "test:mandala": "node scripts/mandala-test.cjs",
+    "test:life-plan-security": "node scripts/life-plan-security-test.cjs",
+    "test:life-plan-e2e": "node scripts/life-plan-e2e.cjs",
+    "test:life-plan-rls": "bash scripts/life-plan-rls-test.sh",
+    "test:delete-account": "node scripts/delete-account-test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",
