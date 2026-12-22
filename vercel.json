@@ -3,5 +3,8 @@
     "api/voice-clone.js": {
       "includeFiles": "node_modules/ffmpeg-static/ffmpeg"
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/api/tts-report", "destination": "/api/tts?report=1" }
+  ]
 }
