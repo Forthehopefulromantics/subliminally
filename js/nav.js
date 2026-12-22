@@ -70,6 +70,8 @@ function showJournalPage(tab){
   history.pushState({ page:'journal' }, '', '#journal');
   if (tab) setJournalTab(tab);
 }
+/* The Evidence Bank and the Mandala Life Plan open from showEvidencePage() and
+   showMandalaPage() in js/evidence.js and js/mandala.js. */
 function showRitualsPage(tab){
   document.body.setAttribute('data-view', 'rituals');
   window.scrollTo(0,0);

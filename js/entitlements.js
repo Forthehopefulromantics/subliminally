@@ -94,6 +94,14 @@ const FEATURES = {
                        headline: 'Honour the page you wrote by hand ✦',
                        why: 'Photograph the journal you already keep and the calendar fills in around it — the app keeps the record, your notebook keeps the practice.' },
 
+  /* ---- life plan ---- */
+  evidence_bank:     { tier: 'ritual', name: 'Evidence Bank', page: 'evidence',
+                       headline: 'Keep the proof ✦',
+                       why: 'Deposit real evidence of what you have done when you feel capable, and take it back out on the days you doubt it. Your own entries, kept private to you.' },
+  mandala_plan:      { tier: 'ritual', name: 'Mandala Life Plan', page: 'mandala',
+                       headline: 'Turn your vision into steps ✦',
+                       why: 'One vision, eight areas of life, and up to sixty-four steps you can actually take — with progress you can see.' },
+
   /* ---- rituals ---- */
   habit_tracker:     { tier: 'ritual', name: 'Habit tracker', page: 'rituals',
                        headline: 'Build your 1% better routine ✦',

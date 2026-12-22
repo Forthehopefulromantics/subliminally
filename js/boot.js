@@ -85,6 +85,8 @@ if (sb){
     if (location.hash === '#library'){ document.body.setAttribute('data-view','library'); renderMyLibraryState(); }
     if (location.hash === '#journal') document.body.setAttribute('data-view','journal');
     if (location.hash === '#rituals') document.body.setAttribute('data-view','rituals');
+    if (currentUser && location.hash === '#evidence'){ document.body.setAttribute('data-view','evidence'); renderEvidenceState(); }
+    if (currentUser && location.hash === '#mandala'){ document.body.setAttribute('data-view','mandala'); renderMandalaState(); }
     if (location.hash === '#reprogram') document.body.setAttribute('data-view','reprogram');
     // Reopened on #sanctuary: set the view before rendering, so the stage is
     // measured while it is on screen rather than while it is still display:none.
