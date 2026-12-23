@@ -197,6 +197,7 @@ async function loadHabits(options){
   habitsCache = habits || [];
   sortHabitsCache();
   await loadHabitCycle();
+  if (typeof plLoadOrigins === 'function') await plLoadOrigins();   // the Life Plan flower on linked tasks
   habitCheckins = {};
   habitDoneByDate = {};
   (checkins || []).forEach(c => {
@@ -307,6 +308,7 @@ function habitStartDateStr(h){
    defaults to every day, so this is a no-op for everyone who has never edited
    a schedule -- and correct for anyone who has. */
 function habitScheduledOn(h, dateStr){
+  if (h && h.once_on) return h.once_on === dateStr;   // a one-time task (from a Life Plan step) belongs to its one day
   const days = h && h.days_of_week;
   if (!Array.isArray(days) || !days.length) return true;
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -716,7 +718,7 @@ function renderHabits(){
         </button>
         <input type="text" class="habit-name" value="${safeName}" maxlength="80" aria-label="Habit name"
           onkeydown="if(event.key==='Enter') this.blur();"
-          onblur="renameHabit('${h.id}', this.value)">
+          onblur="renameHabit('${h.id}', this.value)">${typeof habitOriginChip === 'function' ? habitOriginChip(h) : ''}
         <div class="habit-week" aria-hidden="true">${dots}</div>
         <div class="habit-streak${streak ? '' : ' zero'}">${streak ? `${streak}-day streak` : 'no streak yet'}</div>
         <div class="habit-actions">
@@ -904,6 +906,7 @@ async function toggleHabitOnDate(habitId, dateStr){
   }
   // Only once the check-in is really saved, so Light can't be earned for a tick
   // that didn't land.
+  if (!wasDone && typeof onLinkedRoutineDone === 'function') onLinkedRoutineDone(habitId, dateStr).catch(() => {});
   if (!wasDone){
     const near = document.querySelector(`.day-habit[onclick*="${habitId}"], .habit-row[data-habit-id="${habitId}"] .habit-check`);
     // Neither of these is on screen -- the tick was drawn the moment you tapped

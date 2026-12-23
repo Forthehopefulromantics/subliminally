@@ -19,14 +19,16 @@
     gt(k,v){this.f.push(r=>r[k]>v);return this;} lt(k,v){this.f.push(r=>r[k]<v);return this;}
     is(k,v){this.f.push(r=>(r[k]??null)===v);return this;}
     order(k,o){this.ord=[k,!(o&&o.ascending===false)];return this;}
-    limit(n){this.lim=n;return this;} range(){return this;} not(){return this;} or(){return this;} filter(){return this;} match(){return this;} ilike(){return this;} contains(){return this;}
+    limit(n){this.lim=n;return this;} range(){return this;} not(k,op,v){ if(op==='is') this.f.push(r=>(r[k]??null)!==v); return this; } or(){return this;} filter(){return this;} match(){return this;} ilike(){return this;} contains(){return this;}
     single(){this.mode='single';return this;} maybeSingle(){this.mode='maybe';return this;}
     then(res,rej){ return Promise.resolve().then(()=>this.exec()).then(res,rej); }
     exec(){
       const db=load(); const rows=db.tables[this.t]=db.tables[this.t]||[]; let out;
       const match=r=>this.f.every(f=>f(r));
       if(this.op==='insert'||this.op==='upsert'){
-        out=(Array.isArray(this.vals)?this.vals:[this.vals]).map(v=>({id:crypto.randomUUID(),created_at:new Date().toISOString(),...JSON.parse(JSON.stringify(v))}));
+        /* column defaults the real tables have */
+        const DEFAULTS={habits:{archived:false,is_core:false,days_of_week:[0,1,2,3,4,5,6],once_on:null,mandala_node_id:null},mandala_nodes:{done:false,done_at:null},mandala_plans:{archived:false},evidence_entries:{is_favorite:false,withdraw_count:0}}[this.t]||{};
+        out=(Array.isArray(this.vals)?this.vals:[this.vals]).map(v=>({id:crypto.randomUUID(),created_at:new Date().toISOString(),...JSON.parse(JSON.stringify(DEFAULTS)),...JSON.parse(JSON.stringify(v))}));
         rows.push(...out);
       } else if(this.op==='update'){
         out=rows.filter(match); out.forEach(r=>Object.assign(r,JSON.parse(JSON.stringify(this.vals))));
@@ -36,6 +38,12 @@
         out=rows.filter(match);
         if(this.ord){ const [k,asc]=this.ord; out=out.slice().sort((a,b)=>(a[k]>b[k]?1:a[k]<b[k]?-1:0)*(asc?1:-1)); }
         if(this.lim) out=out.slice(0,this.lim);
+      }
+      /* Emulates public.sync_once_link() (tested against real Postgres in
+         scripts/life-plan-rls-test.sh): a ONE-TIME linked task completes its step. */
+      if(this.t==='habit_checkins'&&(this.op==='insert'||this.op==='delete')){
+        out.forEach(c=>{ const h=(db.tables.habits||[]).find(x=>x.id===c.habit_id); if(!h||!h.mandala_node_id||!h.once_on) return;
+          const n=(db.tables.mandala_nodes||[]).find(x=>x.id===h.mandala_node_id); if(n){ n.done=this.op==='insert'; n.done_at=this.op==='insert'?new Date().toISOString():null; } });
       }
       if(this.op!=='select'){ save(db); log({table:this.t,op:this.op,vals:this.vals,n:out.length}); }
       if(this.opts.head) return {data:null,count:out.length,error:null};
@@ -67,7 +75,11 @@
   window.supabase={ createClient(){ return {
     from:t=>new Q(t),
     storage:{from:bucket},
-    rpc:async()=>({data:null,error:null}),
+    rpc:async(name,args)=>{
+      if(name==='swap_mandala_steps'){ const db=load(); const ns=db.tables.mandala_nodes||[]; const a=ns.find(n=>n.id===args.a), b=ns.find(n=>n.id===args.b);
+        if(!a||!b||a.parent_id!==b.parent_id) return {data:null,error:{message:'step not found',code:'42501'}};
+        const t=a.position; a.position=b.position; b.position=t; save(db); log({rpc:name}); }
+      return {data:null,error:null}; },
     functions:{invoke:async()=>({data:null,error:null})},
     channel(){ const c={on(){return c;},subscribe(){return c;}}; return c; }, removeChannel(){},
     auth:{

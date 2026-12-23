@@ -11,8 +11,9 @@
 (function(root){
   'use strict';
 
-  const DEFAULT_CATEGORIES = ['Mindset','Personal Growth','Finances','Relationships','Health & Wellness','Career & Purpose','Spirituality','Lifestyle'];
-  /* Clockwise from the top-left; cell 4 (the middle) is the centre. */
+  /* Clockwise from the top of the flower. */
+  const DEFAULT_CATEGORIES = ['Self','Health','Love','Money','Career','Creativity','Home','Spirit'];
+  /* The old 3x3 grid layout: clockwise from the top-left; cell 4 is the centre. */
   const GRID_CELL = [0, 1, 2, 3, 5, 6, 7, 8];
   const CENTER_CELL = 4;
   const SLOTS = 8;
@@ -87,7 +88,55 @@
     return { canRead: true, canExport: true, canDelete: true, canCreate: paid, canEdit: paid };
   }
 
-  const api = { DEFAULT_CATEGORIES, GRID_CELL, CENTER_CELL, SLOTS, newCategoryRows, validateAction, categoryProgress,
+
+  /* ---- Add to Morning Routine ----
+     Schedules reuse the routine's own model: habits.days_of_week (0=Sunday..6=Saturday)
+     for recurring tasks, plus once_on (a date) for a one-time task. */
+  const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const SCHEDULE_KINDS = ['daily','weekdays','custom','once'];
+  function scheduleToFields(kind, customDays, onceDate){
+    if (kind === 'once'){
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(onceDate || '') || Number.isNaN(Date.parse(onceDate))) return { ok:false, error:'Choose the day for this one.' };
+      return { ok:true, days_of_week:[0,1,2,3,4,5,6], once_on:onceDate };
+    }
+    if (kind === 'weekdays') return { ok:true, days_of_week:[1,2,3,4,5], once_on:null };
+    if (kind === 'custom'){
+      const days = [...new Set((customDays || []).map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+      if (!days.length) return { ok:false, error:'Pick at least one day.' };
+      return { ok:true, days_of_week:days, once_on:null };
+    }
+    return { ok:true, days_of_week:[0,1,2,3,4,5,6], once_on:null };   // daily is the default
+  }
+  /* The reverse, for showing and editing a saved routine task. */
+  function fieldsToSchedule(h){
+    if (h && h.once_on) return { kind:'once', days:[], once_on:h.once_on };
+    const days = (h && Array.isArray(h.days_of_week) ? h.days_of_week : [0,1,2,3,4,5,6]).map(Number).sort((a, b) => a - b);
+    if (days.length === 7 || !days.length) return { kind:'daily', days:[0,1,2,3,4,5,6], once_on:null };
+    if (days.join() === '1,2,3,4,5') return { kind:'weekdays', days, once_on:null };
+    return { kind:'custom', days, once_on:null };
+  }
+  function scheduleLabel(h){
+    const s = fieldsToSchedule(h);
+    if (s.kind === 'once') return 'Once · ' + s.once_on;
+    if (s.kind === 'daily') return 'Daily';
+    if (s.kind === 'weekdays') return 'Weekdays';
+    return s.days.map(d => DAY_NAMES[d]).join(', ');
+  }
+  /* The live routine task linked to a step, if any. Archived tasks do not count, so
+     removing a task from the routine frees the step to be linked again. */
+  function linkedHabit(habits, nodeId){
+    return (habits || []).find(h => h && h.mandala_node_id === nodeId && !h.archived) || null;
+  }
+  /* A step is not completed by one occurrence of a recurring task; only a one-time
+     task completes its step (the database does that). Used to word the UI. */
+  function completionRule(h){ return h && h.once_on ? 'once' : 'recurring'; }
+  /* Next free slot in a category for "Add a step", or -1 when all eight are used. */
+  function firstFreePosition(actions){
+    const i = (actions || []).findIndex(a => !a);
+    return i;
+  }
+
+  const api = { scheduleToFields, fieldsToSchedule, scheduleLabel, linkedHabit, completionRule, firstFreePosition, DAY_NAMES, SCHEDULE_KINDS, DEFAULT_CATEGORIES, GRID_CELL, CENTER_CELL, SLOTS, newCategoryRows, validateAction, categoryProgress,
     planProgress, actionsOf, categories, overdue, exportPlan, mandalaAccess };
   root.MandalaLogic = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

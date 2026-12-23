@@ -43,3 +43,24 @@ No new environment variables, dependencies or Vercel settings. Prices are untouc
 - Minors: there is still no age data in the app. These features collect only what the person types and share nothing, but age assurance, a minors policy and guardian questions remain open before any wider launch.
 - Encryption at rest is Supabase's platform encryption. Column-level or end-to-end encryption is a later option.
 - AI-assisted retrieval, the 30-day journey, the unified dashboard and the homepage rewrite are not part of this change.
+
+---
+
+## Playful redesign + Morning Routine link (migration `20261202_playful_life_plan.sql`)
+
+**Apply:** run after `20261201_*`, once, in Supabase SQL Editor. Additive and idempotent; no data is changed.
+**Rollback:** `supabase/rollback/20261202_playful_life_plan_down.sql` (routine tasks stay; only the link, "what this proves" text and favorites are dropped).
+
+What changed in the database
+- `evidence_entries.proves` (≤500 chars), `evidence_entries.is_favorite`.
+- `habits.mandala_node_id` (nullable reference to a Mandala *step*) and `habits.once_on` (date, for one-time tasks). Schedules reuse the existing `habits.days_of_week`; completions reuse `habit_checkins` (one row per task per day, so ticking twice is a no-op).
+- One live task per step (partial unique index). A trigger checks that a link points to the caller's own step and needs an active Ritual plan; removing a link is always allowed.
+- A trigger completes the step when a **one-time** linked task is ticked (and reopens it if un-ticked). A **recurring** task never completes its step.
+- `swap_mandala_steps(a, b)` (security invoker, authenticated only) reorders steps.
+
+Behaviour notes
+- Defaults for a *new* plan are now Self, Health, Love, Money, Career, Creativity, Home, Spirit. Existing plans keep their names.
+- No reminder-time field: the app has no habit reminder system yet (`habits.reminder_at` exists but nothing sends it), so offering one would be misleading.
+- No sound effects exist. Haptics are off until switched on; "Reduce motion" is offered in addition to the OS setting. Shake-to-withdraw is optional and the button always works.
+- Marking a one-time step done directly in the Mandala does not tick its routine task.
+- Un-archiving a removed routine task (undo) fails with a clear message if that step has been linked to a different task meanwhile.
