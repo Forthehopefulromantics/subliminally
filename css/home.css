@@ -32,7 +32,7 @@
 
 /* ---------- personalization + transparency ---------- */
 .trust-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; max-width:860px; margin:0 auto; padding:0 20px; }
-.trust-item{ border:1px solid var(--dusk); border-radius:18px; padding:22px 22px 20px; background:rgba(28,24,48,.55); }
+.trust-item{ border:1px solid var(--dusk); border-radius:18px; padding:22px 22px 20px; background:var(--veil); }
 .trust-item h3{ font-family:var(--serif); font-weight:500; font-size:17px; color:var(--moonlight); margin-bottom:6px; }
 .trust-item p{ font-size:13.5px; color:var(--haze); line-height:1.7; }
 .trust-note{ max-width:620px; margin:28px auto 0; padding:0 20px; text-align:center; font-size:12.5px; color:var(--haze); line-height:1.7; }
