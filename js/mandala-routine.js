@@ -160,7 +160,7 @@ async function plRefreshAfterChange(){
   if (typeof forgetFetch === 'function') forgetFetch('habits');
   if (typeof loadHabits === 'function') await loadHabits({ force: true, silent: true });
   await plLoadOrigins();
-  if (typeof mReload === 'function' && document.getElementById('mandalaBody') && mPlan) await mReload();
+  if (document.getElementById('mandalaBody') && mPlan) await mReload();
   if (typeof repaintHabitLists === 'function') repaintHabitLists();
 }
 

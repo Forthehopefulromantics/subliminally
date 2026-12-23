@@ -59,7 +59,7 @@ What changed in the database
 - `swap_mandala_steps(a, b)` (security invoker, authenticated only) reorders steps.
 
 Behaviour notes
-- Defaults for a *new* plan are now Self, Health, Love, Money, Career, Creativity, Home, Spirit. Existing plans keep their names.
+- The Mandala keeps its original 3x3 grid and default area names; only the routine link was added (inside each step's editor).
 - No reminder-time field: the app has no habit reminder system yet (`habits.reminder_at` exists but nothing sends it), so offering one would be misleading.
 - No sound effects exist. Haptics are off until switched on; "Reduce motion" is offered in addition to the OS setting. Shake-to-withdraw is optional and the button always works.
 - Marking a one-time step done directly in the Mandala does not tick its routine task.

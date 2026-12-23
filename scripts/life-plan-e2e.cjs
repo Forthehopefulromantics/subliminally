@@ -178,57 +178,42 @@ const noHScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= 
     assert.ok(await noHScroll(p), 'no sideways scroll ' + tag);
     ok(++n, `${tag}: bankbook search (incl. what it proves), filter, edit, delete`);
 
-    // ---- mandala: seedling -> flower
+    // ---- mandala: the original 3x3 grid
+    const openStep = async t => { await p.locator(`.md-act:has-text("${t}")`).click(); await p.waitForSelector('#mdTitle'); };
     await p.evaluate(() => showMandalaPage()); await p.waitForSelector('#mdStartVision');
-    assert.ok(await p.isVisible('.pl-seedling-svg'), 'a potted seedling');
-    await p.screenshot({ path: `${SHOTS}/${tag}-11-mandala-seedling.png`, fullPage: true });
-    await p.click('#mdPlantBtn'); assert.match(await p.textContent('#mdMsg'), /who you are becoming/i, 'a vision is needed'); assert.equal((await rows(p, 'mandala_plans')).length, 0);
     await p.fill('#mdStartVision', 'I am a calm, capable person who builds a life on purpose.');
-    await p.click('#mdPlantBtn'); await p.waitForSelector('.pl-flower-svg');
-    assert.equal(await p.locator('.pl-petal').count(), 8);
-    assert.deepEqual(await p.locator('.pl-petal-name').allTextContents(), ['Self', 'Health', 'Love', 'Money', 'Career', 'Creativity', 'Home', 'Spirit']);
-    assert.ok(await p.evaluate(() => !!document.querySelector('.pl-petal.pl-bloom')), 'the flower blooms after planting');
-    assert.match(await p.textContent('.pl-center'), /calm, capable/);
+    await p.click('.md-start .candlebtn'); await p.waitForSelector('.md-grid');
+    assert.equal(await p.locator('.md-cat').count(), 8); assert.equal(await p.locator('.md-center').count(), 1);
+    assert.equal(await p.locator('.pl-flower-svg, .pl-petal').count(), 0, 'the grid, not the flower');
     assert.equal((await rows(p, 'mandala_nodes')).filter(x => x.kind === 'category').length, 8);
-    assert.ok(await noHScroll(p), 'no sideways scroll on the flower ' + tag);
-    await p.waitForTimeout(1300);
-    await p.screenshot({ path: `${SHOTS}/${tag}-12-mandala-flower.png`, fullPage: true });
-    // keyboard: petals are focusable buttons
-    await p.focus('.pl-petal[aria-label^="Money"]'); await p.keyboard.press('Enter'); await p.waitForSelector('.pl-leafcard');
-    assert.match(await p.textContent('#mandalaBody .pl-title'), /Money/);
-    for (const t of ['Open a high-yield savings account', 'Automate $200 a month']) { await p.fill('#mdNewStep', t); await p.press('#mdNewStep', 'Enter'); await p.waitForFunction(t => document.querySelector('.pl-steps')?.textContent.includes(t), t); }
-    assert.equal(await p.locator('.pl-step').count(), 2);
-    await p.click('.pl-step:first-child .pl-leaf');
-    await p.waitForFunction(() => document.querySelector('.pl-step:first-child .pl-leaf').getAttribute('aria-checked') === 'true');
-    assert.match(await p.textContent('.pl-cat-head'), /1 of 2 steps done/, 'progress is stated in words');
-    // reorder
-    await p.click('.pl-step:first-child .pl-reorder .pl-iconbtn:last-child');
-    await p.waitForFunction(() => document.querySelector('.pl-step:first-child .pl-step-title').textContent.includes('Automate'));
-    await p.click('.pl-step:first-child .pl-reorder .pl-iconbtn:last-child');   // and back
-    await p.waitForFunction(() => document.querySelector('.pl-step:first-child .pl-step-title').textContent.includes('Open a high-yield'));
-    // rename (the dialog handler answers 'Money & Freedom')
-    await p.click('.pl-cat-head .pl-link'); await p.waitForFunction(() => /Money & Freedom/.test(document.querySelector('.pl-cat-head .pl-title').textContent));
-    await p.screenshot({ path: `${SHOTS}/${tag}-13-mandala-category.png`, fullPage: true });
-    // details + evidence link still work
-    await p.click('.pl-step:first-child .pl-step-title'); await p.fill('#mdDue', '2026-12-31'); await p.click('.pl-editor button[type="submit"]');
-    await p.waitForSelector('.pl-step-meta:has-text("by")');
-    await p.click('.pl-step:first-child .pl-step-title'); await p.click('button:has-text("Add evidence")');
+    assert.ok(await noHScroll(p), 'no sideways scroll on the plan ' + tag);
+    await p.screenshot({ path: `${SHOTS}/${tag}-11-mandala-grid.png`, fullPage: true });
+    await p.locator('.md-cat').nth(2).click(); await p.waitForSelector('.md-act');
+    assert.equal(await p.locator('.md-act').count(), 8);
+    await p.locator('.md-act').first().click(); await p.fill('#mdTitle', 'Open a high-yield savings account');
+    await p.fill('#mdDue', '2026-12-31'); await p.click('.md-editor .candlebtn[type="submit"]');
+    await p.waitForSelector('.md-act:not(.md-empty)');
+    await p.locator('.md-act').nth(1).click(); await p.fill('#mdTitle', 'Automate $200 a month'); await p.click('.md-editor .candlebtn[type="submit"]');
+    await p.locator('.md-act').first().click(); await p.check('#mdDone'); await p.click('.md-editor .candlebtn[type="submit"]');
+    await p.waitForSelector('.md-done');
+    assert.match(await p.textContent('.md-center-cat'), /1\/2 done/);
+    await p.locator('.md-act').first().click(); await p.click('button:has-text("Add evidence")');
     await p.waitForSelector('#evGoal'); assert.match(await p.locator('#evGoal option:checked').textContent(), /Open a high-yield/, 'deposit is pre-linked to the step');
-    await p.evaluate(() => showMandalaPage()); await p.waitForSelector('.pl-flower-svg');
-    assert.match(await p.textContent('.pl-summary'), /1 of 2 steps done/);
-    assert.match(await p.getAttribute('.pl-petal[aria-label^="Money"]', 'aria-label'), /1 of 2 steps done/, 'petal progress is in text for screen readers');
+    await p.evaluate(() => showMandalaPage()); await p.waitForSelector('.md-cat');
+    assert.match(await p.textContent('.md-summary'), /1 of 2 steps done/);
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('button:has-text("Export (JSON)")')]);
     const exported = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
     assert.equal(exported.categories.length, 8); assert.equal(exported.progress.done, 1); assert.ok(!JSON.stringify(exported).includes('user-1'));
-    ok(++n, `${tag}: seedling to flower, 8 renameable petals, keyboard, add/tick/reorder steps, progress in words, link to evidence, export`);
+    ok(++n, `${tag}: Mandala is the original grid: 8 areas, steps, progress, deadline, evidence link, export`);
 
-    // ---- Add to Morning Routine
+    // ---- Add to Morning Routine (from inside a step)
     const stepId = (await rows(p, 'mandala_nodes')).find(x => x.title === 'Open a high-yield savings account').id;
-    await p.evaluate(() => openMandalaCategory(mNodes.find(n => n.kind === 'category' && /Money/.test(n.title)).id));
-    await p.waitForSelector('.pl-leafcard');
-    await p.click(`.pl-step[data-id="${stepId}"] .pl-step-actions .pl-link:first-child`); await p.waitForSelector('#plSheet');
+    const catOf = () => p.evaluate(() => { const c = mNodes.find(n => n.kind === 'category' && n.title === 'Finances'); return c.id; });
+    await p.evaluate(id => openMandalaCategory(id), await catOf()); await p.waitForSelector('.md-act');
+    await openStep('Open a high-yield');
+    await p.click('button:has-text("Add to Morning Routine")'); await p.waitForSelector('#plSheet');
     assert.match(await p.textContent('#plSheet'), /Add to morning routine/i);
-    assert.match(await p.textContent('#plSheet .origin'), /Money & Freedom/, 'shows the life category');
+    assert.match(await p.textContent('#plSheet .origin'), /Finances/, 'shows the life category');
     assert.match(await p.textContent('#plSheet'), /Open a high-yield savings account/, 'shows the original action');
     assert.equal(await p.getAttribute('input[name="plKind"][value="daily"]', 'checked') !== null, true, 'defaults to Daily');
     for (const l of ['Daily', 'Weekdays', 'Custom days', 'Once']) assert.ok(await p.locator(`#plSheet label:has-text("${l}")`).count());
@@ -238,38 +223,35 @@ const noHScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= 
     assert.match(await p.textContent('#mdMsg'), /A little step toward the life you.re creating/);
     let hab = (await rows(p, 'habits')).filter(h => h.mandala_node_id === stepId); assert.equal(hab.length, 1);
     assert.deepEqual(hab[0].days_of_week, [1, 2, 3, 4, 5]); assert.equal(hab[0].time_of_day, 'morning'); assert.equal(hab[0].name, 'Check my savings'); assert.equal(hab[0].user_id, 'user-1');
-    assert.match(await p.textContent(`.pl-step[data-id="${stepId}"] .pl-linkbadge`), /In your Morning Routine · Weekdays/, 'the step shows it is linked');
-    // duplicates: a linked step offers edit, never a second link
-    await p.click(`.pl-step[data-id="${stepId}"] .pl-step-actions .pl-link:first-child`); await p.waitForSelector('#plSheet');
-    assert.match(await p.textContent('#plSheet'), /Your morning routine step/); assert.equal(await p.locator('#plSheetSave:has-text("Save my routine step")').count(), 1);
-    await p.evaluate(async id => { habitsCache = habitsCache.filter(h => h.mandala_node_id !== id); }, stepId);   // even if the task list were stale...
-    await p.click('#plSheetSave');   // ...a second link is refused, with a reason, and nothing is written
+    assert.match(await p.textContent('.md-act:has-text("Open a high-yield")'), /routine/, 'the step shows it is linked');
+    // duplicates: a linked step offers edit, never a second link; a stale list is refused with a reason
+    await p.click('button:has-text("Edit morning routine")'); await p.waitForSelector('#plSheet');
+    assert.match(await p.textContent('#plSheet'), /Your morning routine step/);
+    await p.evaluate(id => { habitsCache = habitsCache.filter(h => h.mandala_node_id !== id); }, stepId);
+    await p.click('#plSheetSave');
     await p.waitForFunction(() => /already in your routine/.test(document.getElementById('plSheetMsg').textContent));
     assert.equal((await rows(p, 'habits')).filter(h => h.mandala_node_id === stepId && !h.archived).length, 1, 'still exactly one linked task');
     await p.click('#plSheet button:has-text("Not now")'); await p.waitForFunction(() => !document.getElementById('plSheet'));
     // edit the schedule: custom days
-    await p.click(`.pl-step[data-id="${stepId}"] .pl-step-actions .pl-link:first-child`); await p.waitForSelector('#plSheet');
+    await p.click('button:has-text("Edit morning routine")'); await p.waitForSelector('#plSheet');
     await p.check('input[name="plKind"][value="custom"]'); await p.click('.pl-day[data-d="2"]'); await p.click('.pl-day[data-d="4"]');
     await p.click('#plSheetSave'); await p.waitForFunction(() => !document.getElementById('plSheet'));
     hab = (await rows(p, 'habits')).filter(h => h.mandala_node_id === stepId); assert.deepEqual(hab[0].days_of_week, [2, 4]);
-    assert.match(await p.textContent(`.pl-step[data-id="${stepId}"] .pl-linkbadge`), /Tue, Thu/);
+    assert.match(await p.textContent('button:has-text("Edit morning routine")'), /Tue, Thu/);
     // unlink keeps both the task and the step
-    await p.click(`.pl-step[data-id="${stepId}"] .pl-step-actions .pl-link:first-child`); await p.waitForSelector('#plSheet');
+    await p.click('button:has-text("Edit morning routine")'); await p.waitForSelector('#plSheet');
     await p.click('#plSheet button:has-text("Unlink from my Mandala")'); await p.waitForFunction(() => !document.getElementById('plSheet'));
     assert.equal((await rows(p, 'habits')).find(h => h.id === hab[0].id).mandala_node_id, null); assert.ok((await rows(p, 'habits')).find(h => h.id === hab[0].id), 'the routine task stays');
     assert.ok((await rows(p, 'mandala_nodes')).find(x => x.id === stepId), 'the Mandala step stays');
-    assert.equal(await p.locator(`.pl-step[data-id="${stepId}"] .pl-linkbadge`).count(), 0);
     ok(++n, `${tag}: bottom sheet (origin, wording, Daily default, 4 schedules), link, success message, duplicate-proof, edit schedule, unlink keeps step and task`);
 
     // ---- synchronized progress
     const second = (await rows(p, 'mandala_nodes')).find(x => x.title === 'Automate $200 a month').id;
-    // (a) a RECURRING link: every tick is its own check-in and never completes the step
-    await p.click(`.pl-step[data-id="${second}"] .pl-step-actions .pl-link:first-child`); await p.waitForSelector('#plSheet');
+    await openStep('Automate'); await p.click('button:has-text("Add to Morning Routine")'); await p.waitForSelector('#plSheet');
     await p.click('#plSheetSave'); await p.waitForFunction(() => !document.getElementById('plSheet'));   // Daily, the default
     const daily = (await rows(p, 'habits')).find(h => h.mandala_node_id === second);
     assert.deepEqual(daily.days_of_week, [0, 1, 2, 3, 4, 5, 6]);
     const today = await p.evaluate(() => localDateStr()), yday = await p.evaluate(() => shiftDateStr(localDateStr(), -1));
-    await p.evaluate(() => { document.body.setAttribute('data-view', 'today'); });
     await p.evaluate(async ({ id, d }) => { await loadHabits({ force: true, silent: true }); await toggleHabitOnDate(id, d); }, { id: daily.id, d: today });
     await p.waitForSelector('#plWin');
     assert.match(await p.textContent('#plWin'), /Look at you keeping a promise to yourself\. Would you like to bank this win\?/);
@@ -279,12 +261,10 @@ const noHScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= 
     await p.screenshot({ path: `${SHOTS}/${tag}-15-win-prompt.png` });
     await p.click('#plWin button:has-text("Not Now")'); await p.waitForFunction(() => !document.getElementById('plWin'));
     assert.equal((await rows(p, 'evidence_entries')).length, 3, 'Not Now banks nothing');
-    // idempotent: untick and tick the same day again -> one check-in, no second prompt
     await p.evaluate(async ({ id, d }) => { await toggleHabitOnDate(id, d); await toggleHabitOnDate(id, d); }, { id: daily.id, d: today });
     await p.waitForTimeout(500);
     assert.equal(await p.locator('#plWin').count(), 0, 'asked at most once per task per day');
     assert.equal((await rows(p, 'habit_checkins')).filter(c => c.habit_id === daily.id && c.done_on === today).length, 1, 'one check-in per task per day');
-    // another day is its own occurrence, and Deposit Evidence opens a prefilled draft
     await p.evaluate(async ({ id, d }) => { await toggleHabitOnDate(id, d); }, { id: daily.id, d: yday });
     await p.waitForSelector('#plWin');
     assert.equal((await rows(p, 'habit_checkins')).filter(c => c.habit_id === daily.id).length, 2, 'each occurrence is recorded');
@@ -294,35 +274,33 @@ const noHScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= 
     assert.equal((await rows(p, 'evidence_entries')).length, 3, 'still nothing saved until they tap Deposit');
     await p.fill('#evTitle', 'Automated my savings (edited)'); await p.click('#evSubmit'); await p.waitForSelector('#plBankedMsg');
     assert.ok((await rows(p, 'evidence_entries')).find(e => e.title === 'Automated my savings (edited)' && e.mandala_node_id === second));
-    // sparkle waits for the next visit to the flower, once
-    await p.evaluate(() => showMandalaPage()); await p.waitForSelector('.pl-flower-svg');
-    assert.equal(await p.locator('.pl-petal.pl-sparkle').count(), 1, 'the petal sparkles');
-    await p.evaluate(() => showMandalaPage()); await p.waitForSelector('.pl-flower-svg');
-    assert.equal(await p.locator('.pl-petal.pl-sparkle').count(), 0, 'and only once');
-    // the routine row carries the flower + category
+    await p.evaluate(() => showMandalaPage()); await p.waitForSelector('.md-grid');
+    assert.equal(await p.locator('.md-cat.md-sparkle').count(), 1, 'the area sparkles');
+    await p.evaluate(() => showMandalaPage()); await p.waitForSelector('.md-grid');
+    assert.equal(await p.locator('.md-cat.md-sparkle').count(), 0, 'and only once');
     await p.evaluate(async () => { await loadHabits({ force: true }); });
-    assert.match(await p.evaluate(() => document.querySelector('#habitListMorning .pl-origin')?.textContent || ''), /Money & Freedom/, 'routine task names its Mandala origin');
-    // (b) a ONE-TIME link completes its step, and un-ticking reopens it
-    await p.evaluate(() => openMandalaCategory(mNodes.find(n => n.kind === 'category' && /Money/.test(n.title)).id));
-    await p.evaluate(async () => { const c = mNodes.find(n => n.kind === 'category' && /Money/.test(n.title)); await sb.from('mandala_nodes').insert({ plan_id: mPlan.id, user_id: currentUser.id, parent_id: c.id, kind: 'action', position: 5, title: 'Call the bank' }); await mReload(); });
+    assert.match(await p.evaluate(() => document.querySelector('#habitListMorning .pl-origin')?.textContent || ''), /Finances/, 'routine task names its Mandala origin');
+    // a ONE-TIME link completes its step, and un-ticking reopens it
+    await p.evaluate(async () => { const c = mNodes.find(n => n.kind === 'category' && n.title === 'Finances'); await sb.from('mandala_nodes').insert({ plan_id: mPlan.id, user_id: currentUser.id, parent_id: c.id, kind: 'action', position: 5, title: 'Call the bank' }); openMandalaCategory(c.id); await mReload(); });
     const bank = (await rows(p, 'mandala_nodes')).find(x => x.title === 'Call the bank').id;
-    await p.click(`.pl-step[data-id="${bank}"] .pl-step-actions .pl-link:first-child`); await p.waitForSelector('#plSheet');
+    await p.waitForSelector('.md-act:has-text("Call the bank")'); await openStep('Call the bank');
+    await p.click('button:has-text("Add to Morning Routine")'); await p.waitForSelector('#plSheet');
     await p.check('input[name="plKind"][value="once"]'); await p.fill('#plOnceDate', today);
     assert.match(await p.textContent('#plRuleNote'), /also mark your Mandala step done/);
     await p.click('#plSheetSave'); await p.waitForFunction(() => !document.getElementById('plSheet'));
     const once = (await rows(p, 'habits')).find(h => h.mandala_node_id === bank); assert.equal(once.once_on, today);
     await p.evaluate(async id => { await loadHabits({ force: true, silent: true }); await toggleHabitOnDate(id, localDateStr()); }, once.id);
     await p.waitForFunction(id => JSON.parse(localStorage.getItem('mockdb')).tables.mandala_nodes.find(n => n.id === id).done === true, bank);
-    await p.evaluate(() => { document.getElementById('plWin')?.remove(); mReload(); }); await p.waitForTimeout(300);
-    assert.equal(await p.getAttribute(`.pl-step[data-id="${bank}"] .pl-leaf`, 'aria-checked'), 'true', 'a one-time task completes its Mandala step');
+    await p.evaluate(async () => { document.getElementById('plWin')?.remove(); await mReload(); });
+    assert.ok(await p.locator('.md-act.md-done:has-text("Call the bank")').count(), 'a one-time task completes its Mandala step');
     await p.evaluate(async id => { await toggleHabitOnDate(id, localDateStr()); }, once.id);
     await p.waitForFunction(id => JSON.parse(localStorage.getItem('mockdb')).tables.mandala_nodes.find(n => n.id === id).done === false, bank);
-    ok(++n, `${tag}: recurring ticks are separate occurrences (idempotent); one-time completes/reopens its step; sparkle once; win prompt asks first and prefills an editable draft; origin flower on routine row`);
+    ok(++n, `${tag}: recurring ticks are separate occurrences (idempotent); one-time completes/reopens its step; area sparkles once; win prompt asks first and prefills an editable draft; origin flower on routine row`);
 
     // ---- night mode, reduced motion
     await p.evaluate(() => document.body.setAttribute('data-sky', 'night'));
     await p.screenshot({ path: `${SHOTS}/${tag}-16-category-night.png`, fullPage: true });
-    await p.evaluate(() => showMandalaPage()); await p.waitForSelector('.pl-flower-svg'); await p.waitForTimeout(200);
+    await p.evaluate(() => showMandalaPage()); await p.waitForSelector('.md-grid'); await p.waitForTimeout(200);
     await p.screenshot({ path: `${SHOTS}/${tag}-17-flower-night.png`, fullPage: true });
     assert.ok(await noHScroll(p), 'no sideways scroll at night ' + tag);
     await p.evaluate(() => document.body.setAttribute('data-sky', 'day'));

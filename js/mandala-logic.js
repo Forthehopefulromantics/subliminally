@@ -11,9 +11,8 @@
 (function(root){
   'use strict';
 
-  /* Clockwise from the top of the flower. */
-  const DEFAULT_CATEGORIES = ['Self','Health','Love','Money','Career','Creativity','Home','Spirit'];
-  /* The old 3x3 grid layout: clockwise from the top-left; cell 4 is the centre. */
+  const DEFAULT_CATEGORIES = ['Mindset','Personal Growth','Finances','Relationships','Health & Wellness','Career & Purpose','Spirituality','Lifestyle'];
+  /* Clockwise from the top-left; cell 4 (the middle) is the centre. */
   const GRID_CELL = [0, 1, 2, 3, 5, 6, 7, 8];
   const CENTER_CELL = 4;
   const SLOTS = 8;

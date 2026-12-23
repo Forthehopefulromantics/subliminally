@@ -228,3 +228,7 @@ body[data-sky="night"] .pl-origin{ color:#E4DAF7; background:rgba(185,167,232,.1
 
 @media (max-width:420px){ .pl-chips{ grid-template-columns:1fr 1fr; } .pl-seg{ grid-template-columns:1fr 1fr; } }
 @media print{ .pl-on > .wrap > *:not(#mandalaPrint){ display:none !important; } }
+
+/* the grid cell of a category whose routine task was just ticked */
+.md-sparkle{ box-shadow:0 0 0 2px var(--pl-gold), 0 0 18px rgba(245,165,36,.55); }
+.pl-motion .md-sparkle{ animation:pl-twinkle 1.4s ease-in-out 3; }

@@ -5,7 +5,7 @@ const M = require('../js/mandala-logic.js');
 {
   const rows = M.newCategoryRows('p1', 'u1');
   assert.equal(rows.length, 8);
-  assert.deepEqual(rows.map(r => r.title), ['Self','Health','Love','Money','Career','Creativity','Home','Spirit']);
+  assert.deepEqual(rows.map(r => r.title), ['Mindset','Personal Growth','Finances','Relationships','Health & Wellness','Career & Purpose','Spirituality','Lifestyle']);
   assert.deepEqual(rows.map(r => r.position), [0,1,2,3,4,5,6,7]);
   assert.ok(rows.every(r => r.kind === 'category' && r.parent_id === null && r.user_id === 'u1'));
   assert.equal(M.newCategoryRows('p', 'u', { 2: 'Money' })[2].title, 'Money', 'every category can be renamed');
