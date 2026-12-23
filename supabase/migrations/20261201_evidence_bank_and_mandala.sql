@@ -18,6 +18,8 @@ returns boolean language sql stable security definer set search_path = public as
   );
 $$;
 revoke all on function public.is_ritual_member() from public;
+-- Supabase grants new functions to anon by default, which `from public` does not remove.
+revoke execute on function public.is_ritual_member() from anon;
 grant execute on function public.is_ritual_member() to authenticated;
 
 -- ---------- Evidence Bank ----------
