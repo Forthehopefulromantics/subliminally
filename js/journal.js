@@ -795,7 +795,7 @@ function dayHabitsHtml(dateStr){
     return `<div class="day-habit-time">${label}${verdict}</div><div class="day-habit-list">` + rows.map(h => {
       const isDone = done.has(h.id);
       return `<button type="button" class="day-habit${isDone ? ' done' : ''}${h.is_core ? ' core' : ''}" onclick="toggleHabitOnDate('${h.id}','${dateStr}')" aria-pressed="${isDone}">
-        <span class="day-habit-check">✓</span>${h.name.replace(/</g,'&lt;')}${h.is_core ? '<span class="day-habit-core" title="Non-negotiable">✦</span>' : ''}
+        <span class="day-habit-check">✓</span>${h.name.replace(/</g,'&lt;')}${typeof habitOriginChip === 'function' ? habitOriginChip(h) : ''}${h.is_core ? '<span class="day-habit-core" title="Non-negotiable">✦</span>' : ''}
       </button>`;
     }).join('') + `</div>`;
   };

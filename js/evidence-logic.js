@@ -20,7 +20,7 @@
     { key:'moment',         label:'A moment that mattered' },
   ];
   const CATEGORY_KEYS = EVIDENCE_CATEGORIES.map(c => c.key);
-  const MAX_TAGS = 12, MAX_TAG_LEN = 24, MAX_TITLE = 120, MAX_DESC = 4000;
+  const MAX_TAGS = 12, MAX_TAG_LEN = 24, MAX_TITLE = 120, MAX_DESC = 4000, MAX_PROVES = 500;
 
   function normalizeTags(input){
     const raw = Array.isArray(input) ? input : String(input == null ? '' : input).split(/[,\n#]+/);
@@ -44,13 +44,15 @@
     const category = (d && d.category) || 'moment';
     if (!title) errors.push('Give it a short title.');
     if (title.length > MAX_TITLE) errors.push(`Keep the title under ${MAX_TITLE} characters.`);
+    const proves = String((d && d.proves) || '').trim();
+    if (proves.length > MAX_PROVES) errors.push(`Keep "what this proves" under ${MAX_PROVES} characters.`);
     if (description.length > MAX_DESC) errors.push(`Keep the description under ${MAX_DESC} characters.`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(occurred_on) || Number.isNaN(Date.parse(occurred_on))) errors.push('Choose a valid date.');
     if (!CATEGORY_KEYS.includes(category)) errors.push('Choose a category.');
     return {
       ok: errors.length === 0, errors,
       value: {
-        title, description: description || null, occurred_on, category,
+        title, description: description || null, proves: proves || null, occurred_on, category,
         tags: normalizeTags(d && d.tags),
         mandala_node_id: (d && d.mandala_node_id) || null,
         link_kind: (d && d.link_kind) || null,
@@ -95,7 +97,7 @@
   }
 
   function haystack(e){
-    return [e.title, e.description, (e.tags || []).join(' '), e.link_label].filter(Boolean).join(' ').toLowerCase();
+    return [e.title, e.description, e.proves, (e.tags || []).join(' '), e.link_label].filter(Boolean).join(' ').toLowerCase();
   }
 
   /* Search the person's own entries.

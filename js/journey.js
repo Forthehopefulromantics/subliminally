@@ -250,7 +250,7 @@ function renderTodayRitual(){
     const isDone = done.has(h.id);
     const n = rows.indexOf(h) + 1;
     const tick = `<button type="button" class="day-habit${isDone ? ' done' : ''}${h.is_core ? ' core' : ''}" onclick="toggleHabitOnDate('${h.id}','${today}')" aria-pressed="${isDone}">
-      <span class="day-habit-check">✓</span>${h.name.replace(/</g,'&lt;')}${h.is_core ? '<span class="day-habit-core" title="Non-negotiable">✦</span>' : ''}
+      <span class="day-habit-check">✓</span>${h.name.replace(/</g,'&lt;')}${typeof habitOriginChip === 'function' ? habitOriginChip(h) : ''}${h.is_core ? '<span class="day-habit-core" title="Non-negotiable">✦</span>' : ''}
     </button>`;
     if (shortMode || rows.length < 2){
       return `<div class="day-habit-row"><span class="day-habit-n" aria-hidden="true">${n}</span>${tick}</div>`;

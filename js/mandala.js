@@ -13,6 +13,7 @@ let mNodes = [];
 let mView = 'overview';      // 'overview', or a category node id
 let mEditPos = null;         // position of the step being edited, if any
 let mCounts = {};            // evidence entries linked to each node
+let mLinks = {};             // step id -> the Morning Routine task it is linked to
 
 function mEl(id){ return document.getElementById(id); }
 function mMsg(t, kind){ const m = mEl('mdMsg'); if (m){ m.textContent = t || ''; m.className = 'save-msg' + (kind ? ' ' + kind : ''); } }
@@ -53,7 +54,7 @@ async function loadMandala(){
   if (mine !== mLoadSeq) return;
   if (error){ mMsg("Couldn't load your plan — check your connection.", 'err'); return; }
   const plan = plans && plans[0] || null;
-  let nodes = [], counts = {};
+  let nodes = [], counts = {}, links = {};
   if (plan){
     const r = await sb.from('mandala_nodes').select('*').eq('plan_id', plan.id);
     nodes = r.data || [];
@@ -61,9 +62,13 @@ async function loadMandala(){
       const { data: ev } = await sb.from('evidence_entries').select('id,mandala_node_id');
       (ev || []).forEach(e => { if (e.mandala_node_id) counts[e.mandala_node_id] = (counts[e.mandala_node_id] || 0) + 1; });
     } catch(e){}
+    try {
+      const { data: hs } = await sb.from('habits').select('id,name,days_of_week,once_on,mandala_node_id,archived').eq('archived', false).not('mandala_node_id', 'is', null);
+      (hs || []).forEach(h => { if (h.mandala_node_id) links[h.mandala_node_id] = h; });
+    } catch(e){}
   }
   if (mine !== mLoadSeq) return;
-  mPlan = plan; mNodes = nodes; mCounts = counts;
+  mPlan = plan; mNodes = nodes; mCounts = counts; mLinks = links;
 }
 
 async function startMandalaPlan(){
@@ -85,6 +90,8 @@ function mProgressRing(pct){
     <circle cx="19" cy="19" r="${r}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct / 100)}" transform="rotate(-90 19 19)"/></svg>`;
 }
 
+async function mReload(){ const keep = mView; await loadMandala(); mView = keep; paintMandala(); }
+
 function paintMandala(){
   const host = mEl('mandalaBody'); if (!host) return;
   if (!mPlan){
@@ -103,10 +110,12 @@ function mOverviewHtml(){
   const cats = MandalaLogic.categories(mNodes);
   const total = MandalaLogic.planProgress(mNodes);
   const cells = Array(9).fill('');
+  let sparkleId = null;
+  try { sparkleId = sessionStorage.getItem('pl_sparkle'); if (sparkleId) sessionStorage.removeItem('pl_sparkle'); } catch(e){}
   cats.forEach((c, p) => {
     if (!c) return;
     const pr = MandalaLogic.categoryProgress(MandalaLogic.actionsOf(mNodes, c.id).filter(Boolean));
-    cells[MandalaLogic.GRID_CELL[p]] = `<button class="md-cell md-cat" onclick="openMandalaCategory('${c.id}')" aria-label="${pwEscape(c.title)}, ${pr.done} of ${pr.total} steps done">
+    cells[MandalaLogic.GRID_CELL[p]] = `<button class="md-cell md-cat${c.id === sparkleId ? ' md-sparkle' : ''}" onclick="openMandalaCategory('${c.id}')" aria-label="${pwEscape(c.title)}, ${pr.done} of ${pr.total} steps done">
       ${mProgressRing(pr.pct)}<span class="md-cell-title">${pwEscape(c.title)}</span><span class="md-cell-sub">${pr.total ? `${pr.done}/${pr.total} steps` : 'Add steps'}</span></button>`;
   });
   cells[MandalaLogic.CENTER_CELL] = `<div class="md-cell md-center"><span class="md-cell-kicker">My vision</span>
@@ -133,7 +142,7 @@ function mCategoryHtml(catId){
     const cls = 'md-cell md-act' + (a && a.title ? '' : ' md-empty') + (a && a.done ? ' md-done' : '') + (MandalaLogic.overdue(a, today) ? ' md-overdue' : '') + (mEditPos === p ? ' md-active' : '');
     cells[cell] = `<button class="${cls}" onclick="editMandalaAction(${p})" aria-label="Step ${p + 1}${a && a.title ? ': ' + pwEscape(a.title) : ', empty'}">
       ${a && a.title ? `<span class="md-check" aria-hidden="true">${a.done ? '✓' : ''}</span><span class="md-cell-title">${pwEscape(a.title)}</span>
-        <span class="md-cell-sub">${a.due_on ? pwEscape(evFormatDate(a.due_on)) : ''}${mCounts[a.id] ? ` · ${mCounts[a.id]} evidence` : ''}</span>` : '<span class="md-plus">+</span><span class="md-cell-sub">Add a step</span>'}</button>`;
+        <span class="md-cell-sub">${a.due_on ? pwEscape(evFormatDate(a.due_on)) : ''}${mCounts[a.id] ? ` · ${mCounts[a.id]} evidence` : ''}${mLinks[a.id] ? ' · ☀ routine' : ''}</span>` : '<span class="md-plus">+</span><span class="md-cell-sub">Add a step</span>'}</button>`;
   });
   cells[MandalaLogic.CENTER_CELL] = `<div class="md-cell md-center md-center-cat"><span class="md-cell-kicker">${pr.total ? `${pr.done}/${pr.total} done` : 'Category'}</span>
     <span class="md-cell-vision">${pwEscape(cat.title)}</span><button class="md-link" onclick="renameMandalaCategory('${cat.id}')">Rename</button></div>`;
@@ -152,7 +161,8 @@ function mEditorHtml(cat, a, pos){
     <div class="ev-actions">
       <button class="mini-btn candlebtn" type="submit">Save step</button>
       <button class="mini-btn ghostbtn" type="button" onclick="closeMandalaEditor()">Close</button>
-      ${x.id ? `<button class="mini-btn ghostbtn" type="button" onclick="addEvidenceForNode('${x.id}')">Add evidence</button>
+      ${x.id ? `<button class="mini-btn ghostbtn" type="button" onclick="openRoutineSheet('${x.id}')">${mLinks[x.id] ? '☀ Edit morning routine (' + pwEscape(MandalaLogic.scheduleLabel(mLinks[x.id])) + ')' : '☀ Add to Morning Routine'}</button>
+      <button class="mini-btn ghostbtn" type="button" onclick="addEvidenceForNode('${x.id}')">Add evidence</button>
       <button class="mini-btn ghostbtn danger-btn" type="button" onclick="clearMandalaAction('${x.id}')">Clear step</button>` : ''}
     </div></form>`;
 }

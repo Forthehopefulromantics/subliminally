@@ -47,4 +47,32 @@ const M = require('../js/mandala-logic.js');
   assert.equal(M.mandalaAccess('none').canExport, true, 'a lapsed plan can still export and delete');
   assert.equal(M.mandalaAccess('ritual').canEdit, true);
 }
-console.log('mandala: all checks passed');
+
+/* ---- Add to Morning Routine: schedules, links, completion rule ---- */
+{
+  const f = (k, d, o) => M.scheduleToFields(k, d, o);
+  assert.deepEqual(f('daily').days_of_week, [0,1,2,3,4,5,6]);
+  assert.equal(f('daily').once_on, null, 'daily is the default');
+  assert.deepEqual(f('weekdays').days_of_week, [1,2,3,4,5]);
+  assert.deepEqual(f('custom', [5, 1, 1, '3', 9, -1]).days_of_week, [1,3,5], 'custom days are cleaned, de-duplicated and sorted');
+  assert.equal(f('custom', []).ok, false, 'custom needs at least one day');
+  assert.equal(f('once', [], '').ok, false, 'once needs a date');
+  assert.equal(f('once', [], '2026-12-30').once_on, '2026-12-30');
+  // the reverse, for editing a saved task
+  assert.equal(M.fieldsToSchedule({ days_of_week: [0,1,2,3,4,5,6] }).kind, 'daily');
+  assert.equal(M.fieldsToSchedule({ days_of_week: [1,2,3,4,5] }).kind, 'weekdays');
+  assert.equal(M.fieldsToSchedule({ days_of_week: [2,4] }).kind, 'custom');
+  assert.equal(M.fieldsToSchedule({ once_on: '2026-12-30', days_of_week: [0,1,2,3,4,5,6] }).kind, 'once');
+  assert.equal(M.fieldsToSchedule({}).kind, 'daily', 'a task with no schedule is daily');
+  assert.equal(M.scheduleLabel({ days_of_week: [2,4] }), 'Tue, Thu');
+  // duplicate prevention looks only at live tasks
+  const hs = [{ id: 'h1', mandala_node_id: 'n1', archived: true }, { id: 'h2', mandala_node_id: 'n2', archived: false }];
+  assert.equal(M.linkedHabit(hs, 'n1'), null, 'an archived task frees the step');
+  assert.equal(M.linkedHabit(hs, 'n2').id, 'h2');
+  assert.equal(M.completionRule({ once_on: '2026-12-30' }), 'once');
+  assert.equal(M.completionRule({ days_of_week: [1] }), 'recurring', 'one occurrence never completes a recurring goal');
+  assert.equal(M.firstFreePosition([{}, null, {}]), 1);
+  assert.equal(M.firstFreePosition(Array(8).fill({})), -1, 'eight steps is the limit');
+}
+
+console.log('mandala-logic: all checks passed');

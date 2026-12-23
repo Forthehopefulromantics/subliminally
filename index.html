@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/css/listening-fixes.css?v=20261018b" />
 <link rel="stylesheet" href="/css/builder-celestial.css?v=20260923e" />
 <link rel="stylesheet" href="/css/home.css?v=20261215a" />
+<link rel="stylesheet" href="/css/playful.css?v=20261202a" />
 
 <!-- Open Graph (Facebook, iMessage, LinkedIn, etc.) -->
 <meta property="og:type" content="website" />
@@ -3685,16 +3686,8 @@
       <button class="btn btn-primary" onclick="openUpgradeModal('evidence_bank', { trigger:'evidence_panel' })">See what Ritual adds ✦</button>
     </div>
     <div id="evidencePanel" class="journal-panel" style="display:none;">
-      <div class="journal-tabs" style="max-width:420px;">
-        <button class="active" data-evtab="deposit" onclick="setEvidenceTab('deposit')">Deposit</button>
-        <button data-evtab="withdraw" onclick="setEvidenceTab('withdraw')">Withdraw</button>
-        <button data-evtab="all" onclick="setEvidenceTab('all')">All evidence</button>
-      </div>
-      <div class="ev-count" id="evidenceCount"></div>
       <div class="save-msg" id="evMsg" role="status" aria-live="polite" style="text-align:center;"></div>
-      <div id="evTab_deposit"></div>
-      <div id="evTab_withdraw" style="display:none;"></div>
-      <div id="evTab_all" style="display:none;"></div>
+      <div id="evBody"></div>
     </div>
   </div>
 </section>
@@ -4174,10 +4167,12 @@
 <script src="js/player.js?v=20261015a"></script>
 <script src="js/audio-editor.js?v=20261015a"></script>
 <script src="js/journal.js"></script>
-<script src="js/evidence-logic.js?v=20261201a"></script>
-<script src="js/mandala-logic.js?v=20261201a"></script>
-<script src="js/evidence.js?v=20261201a"></script>
-<script src="js/mandala.js?v=20261201a"></script>
+<script src="js/playful-art.js?v=20261202a"></script>
+<script src="js/evidence-logic.js?v=20261202a"></script>
+<script src="js/mandala-logic.js?v=20261202a"></script>
+<script src="js/evidence.js?v=20261202a"></script>
+<script src="js/mandala.js?v=20261202a"></script>
+<script src="js/mandala-routine.js?v=20261202a"></script>
 <script src="js/habits.js"></script>
 <script src="js/habit-onboarding.js"></script>
 <script src="js/sanctuary.js"></script>

@@ -15,6 +15,9 @@ const mk = (o) => Object.assign({ id: Math.random().toString(36).slice(2), title
   assert.deepEqual(ok.value.tags, ['running', 'courage'], 'tags are lowercased and de-duplicated');
   assert.equal(E.normalizeTags(Array.from({ length: 30 }, (_, i) => 't' + i)).length, 12, 'at most 12 tags');
   assert.equal(ok.value.user_id, undefined, 'the form can never set the owner');
+  assert.equal(E.validateDeposit({ title: 'x', occurred_on: '2026-10-01', category: 'moment', proves: ' I follow through ' }).value.proves, 'I follow through', 'what it proves is kept');
+  assert.equal(E.validateDeposit({ title: 'x', occurred_on: '2026-10-01', category: 'moment', proves: 'y'.repeat(501) }).ok, false, 'proves is capped at 500');
+  assert.equal(ok.value.proves, null, 'proves is optional');
 }
 
 /* ---- withdraw: search finds the person\'s own entries ---- */
