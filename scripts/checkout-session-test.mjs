@@ -81,17 +81,24 @@ check('it comes back to Subliminally', sent.success_url, 'https://www.subliminal
 check('cancelling comes back too', sent.cancel_url, 'https://www.subliminallybyfthr.com/?checkout=cancelled#pricing');
 check('the webhook still gets its reference', sent.client_reference_id, 'user-abc__ritual_annual');
 check('tax settings are copied', sent['automatic_tax[enabled]'], 'true');
+check('annual checkout does not accept promotion codes', sent.allow_promotion_codes, 'false');
 check('the account is the signed-in one, not the one asked for', sent['metadata[supabase_user_id]'], 'user-abc');
 
 // Monthly, off the other link.
 sessionBodies = [];
-res = await call({ link: MONTHLY, tier: 'ritual', period: 'monthly' });
+res = await call({ link: MONTHLY, tier: 'ritual', period: 'monthly', utm: {
+  utm_source: 'meta', utm_medium: 'paid_social', utm_campaign: 'newyear27',
+  utm_content: 'reset_code', utm_term: '<script>alert(1)</script>', admin: 'yes'
+} });
 sent = sessionBodies.at(-1);
 check('monthly checkout opens', res.code, 200);
 check('it sells the monthly price', sent['line_items[0][price]'], 'price_monthly');
 check('with its own trial', sent['subscription_data[trial_period_days]'], '3');
 check('and its promotion codes', sent.allow_promotion_codes, 'true');
 check('monthly reference', sent.client_reference_id, 'user-abc__ritual_monthly');
+check('ad attribution is carried into Stripe metadata', sent['metadata[utm_campaign]'], 'newyear27');
+check('junk attribution is dropped', sent['metadata[utm_term]'], undefined);
+check('unknown metadata is dropped', sent['metadata[admin]'], undefined);
 
 // Nobody else's price, and nobody else's account.
 res = await call({ link: 'https://buy.stripe.com/somebodyElsesLink', tier: 'ritual', period: 'annual' });

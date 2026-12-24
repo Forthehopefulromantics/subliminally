@@ -577,6 +577,10 @@
   .billing-toggle button span{ font-size:10.5px; color:var(--candle); letter-spacing:.04em; }
   .billing-toggle button.active{ background:rgba(185,167,232,0.16); color:var(--lilac); }
   .billing-toggle button.active span{ color:var(--haze); }
+  .new-year-offer{ max-width:700px; margin:0 auto 22px; padding:16px 20px; text-align:center; border:1px solid var(--candle); border-radius:18px; background:linear-gradient(160deg, rgba(227,190,127,0.14), var(--veil)); color:var(--moonlight); font-size:14.5px; line-height:1.55; }
+  .new-year-offer strong{ color:var(--candle); letter-spacing:.04em; }
+  .new-year-offer-note{ margin-top:10px; padding:10px 12px; border:1px solid rgba(227,190,127,0.45); border-radius:12px; background:rgba(227,190,127,0.08); color:var(--moonlight); font-size:12.5px; line-height:1.5; }
+  .new-year-offer-note strong{ color:var(--candle); letter-spacing:.04em; }
   .pricing-legal{ max-width:560px; margin:18px auto 0; text-align:center; }
   .pricing-legal p{ font-size:11.5px; color:var(--haze); line-height:1.6; margin-top:8px; }
   .pricing-legal a, .pricing-legal button{ color:var(--lilac); background:none; border:none; font-family:inherit; font-size:inherit; cursor:pointer; padding:0; text-decoration:underline; text-underline-offset:2px; }
@@ -4011,9 +4015,13 @@
       <p style="font-size:14.5px; color:var(--haze);">You're on Ritual — the full ritual, unlocked. Nothing to upgrade to here.</p>
     </div>
 
+    <div class="new-year-offer" id="newYearOffer">
+      New Year reset starts now: first 100 new customers start Ritual monthly for <strong>$1 for the first month</strong> with code <strong>NEWYEAR27</strong>. Then $14.99/month. Cancel anytime before renewal. Offer ends January 31, 2027, or when 100 people redeem it.
+    </div>
+
     <div class="billing-toggle" id="billingToggle">
-      <button class="active" data-period="annual" onclick="setBillingPeriod('annual')">Yearly <span>save ~44%</span></button>
-      <button data-period="monthly" onclick="setBillingPeriod('monthly')">Monthly</button>
+      <button class="active" data-period="monthly" onclick="setBillingPeriod('monthly')">Monthly</button>
+      <button data-period="annual" onclick="setBillingPeriod('annual')">Yearly <span>save ~44%</span></button>
     </div>
 
     <div class="pricing-grid" id="pricingGrid">
@@ -4038,8 +4046,9 @@
         <span class="badge">Mornings + nights</span>
         <h3>Ritual</h3>
         <p class="price-tagline">Turn intention into a daily practice.</p>
-        <div class="price-amount"><span class="price-figure" data-monthly="$14.99" data-annual="$99.99">$99.99</span><span class="price-period" data-monthly="/month" data-annual="/year">/year</span></div>
+        <div class="price-amount"><span class="price-figure" data-monthly="$14.99" data-annual="$99.99">$14.99</span><span class="price-period" data-monthly="/month" data-annual="/year">/month</span></div>
         <div class="limit">Sessions up to 8 hours</div>
+        <div class="new-year-offer-note" id="newYearOfferNote">First 100 new customers: use <strong>NEWYEAR27</strong> at monthly checkout to pay $1 for your first month, then $14.99/month. Cancel anytime before renewal.</div>
         <details class="price-more">
           <summary>What's included</summary>
           <ul class="price-feats">
@@ -4087,6 +4096,7 @@
     <p id="pricingFootnote" style="text-align:center; font-size:12px; color:var(--haze); margin-top:24px;">We support written journals over digital — physical FTHR journals made for the app are coming soon.</p>
     <div class="pricing-legal" id="pricingLegal">
       <p>Paid plans renew automatically every month or every year at the price shown until you cancel. Cancel anytime — in the App Store or Google Play if you subscribed in the app, or through "Manage your subscription" below if you subscribed on the web.</p>
+      <p id="newYearOfferTerms">NEWYEAR27 is for new web customers on Ritual monthly only. It takes $13.99 off the first month, so you pay $1 for that month before any tax, then $14.99/month until you cancel. Limited to the first 100 redemptions and ends January 31, 2027.</p>
       <p><a href="/terms.html" target="_blank" rel="noopener">Terms of Use</a> · <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a><span id="restorePurchasesRow" style="display:none;"> · <button type="button" onclick="restorePurchases()">Restore purchases</button></span></p>
     </div>
     <div class="save-msg" id="pricingPurchaseMsg" style="text-align:center; margin-top:14px;"></div>
@@ -4151,7 +4161,7 @@
 <script src="js/voice-echo.js?v=20261018a"></script>
 <script src="js/ambience.js"></script>
 <script src="js/builder.js?v=20261018b"></script>
-<script src="js/billing.js?v=20261018a"></script>
+<script src="js/billing.js?v=20261224a"></script>
 <script src="js/entitlements.js"></script>
 <script src="js/account.js?v=20261018a"></script>
 <script src="js/nav.js"></script>
