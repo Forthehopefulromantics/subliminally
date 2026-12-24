@@ -203,7 +203,7 @@ function goToCheckout(evt, tier){
    success_url that lands back on Subliminally.
 
    Signed-out visitors go to Stripe first. After payment, the success return
-   prompts them to log in or create their free account with the same email,
+   prompts them to log in or create their free account,
    then the checkout endpoint verifies the paid Stripe session and
    links the subscription to that account. Signed-in visitors keep the older
    direct link through client_reference_id and the webhook.
@@ -262,10 +262,10 @@ async function openStripeCheckout(tier, period, row){
 }
 
 const PENDING_CHECKOUT_CLAIM_KEY = 'subliminally_pending_checkout_claim';
-function rememberPendingCheckoutClaim(sessionId){
+function rememberPendingCheckoutClaim(sessionId, claimToken){
   try {
     localStorage.setItem(PENDING_CHECKOUT_CLAIM_KEY, JSON.stringify({
-      sessionId, savedAt: Date.now()
+      sessionId, claimToken: claimToken || null, savedAt: Date.now()
     }));
   } catch(e){}
 }
@@ -274,7 +274,7 @@ function pendingCheckoutClaim(){
     const pending = JSON.parse(localStorage.getItem(PENDING_CHECKOUT_CLAIM_KEY) || 'null');
     if (!pending || !/^cs_[A-Za-z0-9_]+$/.test(pending.sessionId || '')) return null;
     if (Date.now() - Number(pending.savedAt || 0) > 7 * 24 * 60 * 60 * 1000) return null;
-    return pending.sessionId;
+    return pending;
   } catch(e){ return null; }
 }
 function clearPendingCheckoutClaim(){
@@ -282,15 +282,15 @@ function clearPendingCheckoutClaim(){
 }
 
 async function claimPendingCheckout(){
-  const sessionId = pendingCheckoutClaim();
-  if (!sessionId || !sb || !currentUser) return false;
+  const pending = pendingCheckoutClaim();
+  if (!pending || !sb || !currentUser) return false;
   const { data } = await sb.auth.getSession();
   const token = data && data.session && data.session.access_token;
   if (!token) return false;
   const res = await fetch(API_BASE + '/api/create-checkout-session', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({ action: 'claim', sessionId }),
+    body: JSON.stringify({ action: 'claim', sessionId: pending.sessionId, claimToken: pending.claimToken }),
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok){
@@ -359,8 +359,9 @@ async function handleCheckoutReturn(){
   const params = new URLSearchParams(location.search);
   const outcome = params.get('checkout');
   const sessionId = params.get('session_id');
+  const claimToken = params.get('claim_token');
   if (outcome === 'success' && sessionId && /^cs_[A-Za-z0-9_]+$/.test(sessionId)){
-    rememberPendingCheckoutClaim(sessionId);
+    rememberPendingCheckoutClaim(sessionId, claimToken);
   }
   if (!outcome){
     if (currentUser && pendingCheckoutClaim()) await claimPendingCheckout();
@@ -369,7 +370,7 @@ async function handleCheckoutReturn(){
   // Take it out of the address bar straight away, so a refresh — or a shared
   // link — doesn't replay any of this. The pending claim above is what carries
   // a guest purchase through account creation.
-  params.delete('checkout'); params.delete('session_id');
+  params.delete('checkout'); params.delete('session_id'); params.delete('claim_token');
   const rest = params.toString();
   history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
   if (outcome !== 'success') return;
@@ -377,7 +378,7 @@ async function handleCheckoutReturn(){
   if (!currentUser){
     openAuthModal('signup');
     document.getElementById('authSub').textContent =
-      'Payment received. Log in or create your free account with the same email you used at Stripe checkout, and we will link Ritual to it.';
+      'Payment received. Log in or create your free account and we will link Ritual to it. Your account email does not need to match Apple Pay.';
     showAppToast('Payment received — log in or create your free account to finish setting up Ritual.', 'ok', 14000);
     return;
   }
