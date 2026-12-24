@@ -204,7 +204,7 @@ function goToCheckout(evt, tier){
 
    Signed-out visitors go to Stripe first. After payment, the success return
    prompts them to log in or create their free account with the same email,
-   then api/claim-checkout-session.js verifies the paid Stripe session and
+   then the checkout endpoint verifies the paid Stripe session and
    links the subscription to that account. Signed-in visitors keep the older
    direct link through client_reference_id and the webhook.
 
@@ -287,10 +287,10 @@ async function claimPendingCheckout(){
   const { data } = await sb.auth.getSession();
   const token = data && data.session && data.session.access_token;
   if (!token) return false;
-  const res = await fetch(API_BASE + '/api/claim-checkout-session', {
+  const res = await fetch(API_BASE + '/api/create-checkout-session', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({ sessionId }),
+    body: JSON.stringify({ action: 'claim', sessionId }),
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok){
