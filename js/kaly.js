@@ -274,7 +274,7 @@ function renderHigherSelfMaker(){
     ? `<div class="av-roster">${AVATAR_PACK.map(a =>
         `<button type="button" class="av-opt${a.id === higherSelf.avatar ? ' sel' : ''}" onclick="pickAvatar('${a.id}')"
            aria-pressed="${a.id === higherSelf.avatar}" title="${a.label}"
-           aria-label="${a.label} — ${a.look}">${avatarMarkup({ avatar:a.id }, { state:'hero', cut:'thumb', alt:false })}</button>`).join('')}</div>`
+           aria-label="${a.label} — ${a.look}">${avatarMarkup({ avatar:a.id }, { state:'hero', cut:'face', alt:false })}</button>`).join('')}</div>`
     : '';
 }
 

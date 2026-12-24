@@ -1006,7 +1006,7 @@ function renderOnboardAvatars(){
   wrap.innerHTML = AVATAR_PACK.map(a =>
     `<button type="button" class="av-opt${a.id === higherSelf.avatar ? ' sel' : ''}"
        onclick="pickOnboardAvatar('${a.id}')" aria-pressed="${a.id === higherSelf.avatar}"
-       title="${a.label}" aria-label="${a.label} — ${a.look}">${avatarMarkup({ avatar:a.id }, { state:'hero', cut:'thumb', alt:false })}</button>`).join('');
+       title="${a.label}" aria-label="${a.label} — ${a.look}">${avatarMarkup({ avatar:a.id }, { state:'hero', cut:'face', alt:false })}</button>`).join('');
 }
 /* The enlarged look at whoever is chosen, above the grid. Closed until the
    first tap, and left open after it -- tapping somebody else swaps who is in

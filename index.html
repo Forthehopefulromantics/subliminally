@@ -1346,6 +1346,8 @@
   .av-opt.sel{ border-color:var(--candle); }
   .av-opt:focus-visible{ outline:2px solid var(--lilac); outline-offset:2px; }
   .av-opt .av{ border-radius:12px; }
+  .av-roster .av-opt{ overflow:hidden; }
+  .av-roster .av-face{ width:100%; height:100%; object-fit:cover; object-position:center 18%; }
   .hs-soon{ font-size:11.5px; color:var(--haze); margin-top:8px; }
 
   /* ---- the sky ----
@@ -1905,7 +1907,7 @@
   .ob-mark .ob-wordmark{ font-family:var(--serif); font-size:19px; letter-spacing:.02em; }
   .ob-mark .ob-byline{ font-size:9.5px; letter-spacing:.34em; color:var(--haze); margin-top:2px; }
   .ob-q{ font-family:var(--serif); font-size:26px; line-height:1.24; text-align:center; margin:0 0 8px; }
-  .ob-help{ font-size:13px; line-height:1.6; color:var(--haze); text-align:center; margin:0 auto 16px; max-width:34ch; }
+  .ob-help{ font-size:13.5px; line-height:1.55; color:#2A2347; text-align:center; margin:0 auto 16px; max-width:92%; background:#E7E3F2; border-radius:18px; padding:12px 16px; box-shadow:0 10px 26px rgba(0,0,0,.24); }
   .ob-note{ font-size:12px; color:var(--haze); text-align:center; margin-top:14px; }
   .ob-input{ width:100%; background:rgba(28,24,48,.75); border:1px solid var(--dusk); border-radius:14px; padding:15px 16px; color:var(--moonlight); font-size:16px; font-family:inherit; outline:none; transition:border-color .2s; }
   .ob-input:focus{ border-color:var(--lilac); }
@@ -1920,10 +1922,10 @@
   .ob-chip.full{ opacity:.45; }
   .ob-count{ text-align:center; font-size:12px; color:var(--lilac); margin-top:12px; min-height:16px; }
 
-  .ob-teach{ background:rgba(28,24,48,.78); border:1px solid var(--dusk); border-radius:18px; padding:18px 18px; margin-top:14px; }
-  .ob-teach p{ font-size:13.5px; line-height:1.7; color:var(--haze); margin:0 0 10px; }
+  .ob-teach{ position:relative; background:#E7E3F2; border-radius:22px; padding:18px; margin-top:16px; box-shadow:0 14px 34px rgba(0,0,0,.30); }
+  .ob-teach p{ font-size:14px; line-height:1.65; color:#463E68; margin:0 0 10px; }
   .ob-teach p:last-child{ margin-bottom:0; }
-  .ob-teach b{ color:var(--moonlight); font-weight:500; }
+  .ob-teach b{ color:#1B1630; font-weight:600; }
 
   .ob-hero{ text-align:center; margin:4px 0 2px; }
   .ob-hero img{ width:min(196px, 52vw); height:auto; filter:drop-shadow(0 16px 34px rgba(0,0,0,.45)); }
@@ -1949,7 +1951,9 @@
   /* The roster is a 230px scroller inside the old modal, where it had a card to
      fit into. Here the slide is the card and the stage does the scrolling, so
      the whole roster is laid out at once -- all nineteen, no inner scrollbar. */
-  .ob-shell .av-roster-onboard{ grid-template-columns:repeat(auto-fill, minmax(74px,1fr)); gap:9px; max-height:none; overflow:visible; }
+  .ob-shell .av-roster-onboard{ grid-template-columns:repeat(auto-fill, minmax(82px,1fr)); gap:9px; max-height:none; overflow:visible; }
+  .ob-shell .av-roster-onboard .av-opt{ padding:0; overflow:hidden; border-radius:18px; }
+  .ob-shell .av-roster-onboard .av-face{ width:100%; height:100%; border-radius:16px; object-fit:cover; object-position:center 18%; }
 
   /* Four to a row is the right size for choosing between nineteen people and
      the wrong size for looking at any one of them: at 74px the hair and the
@@ -1963,10 +1967,10 @@
     background:rgba(28,24,48,.85); border:1px solid var(--dusk); box-shadow:0 18px 38px rgba(0,0,0,.34);
     animation:obIn .26s cubic-bezier(.22,.61,.36,1) both; }
   .ob-avatar-preview[hidden]{ display:none; }
-  .ob-avatar-art{ display:flex; align-items:center; justify-content:center; }
+  .ob-avatar-art{ display:flex; align-items:flex-start; justify-content:center; height:330px; overflow:hidden; border-radius:16px; }
   /* Sized by height and left to keep its own aspect ratio, never stretched to
      a box. Standing alone now, so it takes the room the face crop used to. */
-  .ob-avatar-art .av-full{ width:auto; height:300px; max-width:100%; flex:none; filter:drop-shadow(0 14px 26px rgba(0,0,0,.45)); }
+  .ob-avatar-art .av-full{ width:auto; height:540px; max-width:none; flex:none; object-fit:contain; object-position:center top; filter:drop-shadow(0 14px 26px rgba(0,0,0,.45)); }
   .ob-avatar-pick{ display:block; width:100%; margin-top:12px; padding:13px 18px; border-radius:999px;
     background:rgba(227,190,127,.14); border:1px solid var(--candle); color:var(--candle);
     font-family:inherit; font-size:14px; cursor:pointer; transition:background .18s, transform .12s; }
@@ -1979,7 +1983,8 @@
   /* A 320px phone still has to fit the figure, the button and the padding. */
   @media (max-width:380px){
     .ob-avatar-preview{ padding:12px 10px 11px; }
-    .ob-avatar-art .av-full{ height:252px; }
+    .ob-avatar-art{ height:285px; }
+    .ob-avatar-art .av-full{ height:470px; }
   }
   /* The spiritual-language chips are drawn by faith.js in its own markup, which
      Settings uses too. Rather than fork that, they are dressed as ob-chips here. */
@@ -2703,8 +2708,10 @@
     <section class="ob-slide" data-ob="welcome">
       <div class="ob-mark"><div class="ob-wordmark">Subliminally</div><div class="ob-byline">BY FTHR</div></div>
       <h2 class="ob-q">Become the person you know you can be.</h2>
-      <p class="ob-help">You are the architect of your own reality. A few questions, and the whole app starts speaking in your words.</p>
-      <p class="ob-note">About two minutes. Nothing here is permanent — you can change any answer later in Settings.</p>
+      <div class="ob-teach" style="text-align:center;">
+        <p>You are the architect of your own reality. A few questions, and the whole app starts speaking in your words.</p>
+        <p>About two minutes. Nothing here is permanent. You can change any answer later in Settings.</p>
+      </div>
     </section>
 
     <section class="ob-slide" data-ob="name">
@@ -2721,7 +2728,7 @@
 
     <section class="ob-slide" data-ob="avatar">
       <h2 class="ob-q" id="obAvatarQ">Who does she look like?</h2>
-      <p class="ob-help">She'll guide the rest of the way in. Tap anyone to see her up close.</p>
+      <p class="ob-help">Choose the face that feels most like her. Tap anyone to see her up close.</p>
       <!-- Filled by renderOnboardAvatarPreview() on the first tap, and swapped
            in place on every tap after it. Empty and hidden until then. -->
       <div class="ob-avatar-preview" id="obAvatarPreview" role="group" aria-label="Chosen avatar, enlarged" hidden></div>
@@ -4153,7 +4160,7 @@
 <script src="js/builder.js?v=20261018b"></script>
 <script src="js/billing.js?v=20261224b"></script>
 <script src="js/entitlements.js"></script>
-<script src="js/account.js?v=20261018a"></script>
+<script src="js/account.js?v=20261224c"></script>
 <script src="js/nav.js"></script>
 <script src="js/today.js"></script>
 <script src="js/light.js"></script>
