@@ -1,7 +1,7 @@
 /* Meta Pixel events for Subliminally.
    Set META_PIXEL_ID to the dataset ID created in Events Manager.
    Until then this file is intentionally dormant and sends nothing. */
-const META_PIXEL_ID = '';
+const META_PIXEL_ID = '2418434965576199';
 
 function initMetaPixel(){
   if (!META_PIXEL_ID || window.__subliminallyMetaPixel) return;
