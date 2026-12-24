@@ -342,8 +342,15 @@ function paywallBusy(){
   if (typing && /^(INPUT|TEXTAREA)$/.test(typing.tagName) && typing.value) return true;  // mid-sentence
   return false;
 }
-function openUpgradeModal(key, opts){
+async function openUpgradeModal(key, opts){
   const o = opts || {};
+  // If this browser is holding a paid guest checkout, link it before showing
+  // a paywall. This covers Apple Pay email mismatches and a claim that failed
+  // before the account finished signing in.
+  if (currentUser && typeof pendingCheckoutClaim === 'function' && pendingCheckoutClaim()
+      && typeof claimPendingCheckout === 'function' && await claimPendingCheckout()){
+    return;
+  }
   const f = FEATURES[key];
   if (!f){ console.warn('openUpgradeModal: unknown feature', key); return; }
   const needed = featureRequiredTier(key);
