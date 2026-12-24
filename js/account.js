@@ -536,6 +536,7 @@ async function submitAuth(){
     const claimNote = typeof pendingCheckoutClaim === 'function' && pendingCheckoutClaim()
       ? '<br><small>Your Ritual payment is saved. After confirming and logging in, we will link it to your account. It does not need to match your Apple Pay email.</small>'
       : '';
+    if (typeof trackMeta === 'function') trackMeta('CompleteRegistration', { content_name: 'Subliminally free account' });
     msg.innerHTML = 'Account created. Check your email and click the confirmation link before logging in.<br><button type="button" class="auth-inline-btn" onclick="resendSignupConfirmation()">Resend confirmation email</button><br><small>Also check spam or junk if it does not arrive within a few minutes.</small>' + claimNote;
     msg.className = 'auth-msg ok';
     return;

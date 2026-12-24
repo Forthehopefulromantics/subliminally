@@ -290,7 +290,7 @@ async function handleClaimCheckoutSession(req, res) {
       console.warn('Could not update subscription metadata after claim:', e.message || e);
     }
 
-    res.status(200).json({ ok: true, tier: plan.tier, period: plan.period, status: subscription.status });
+    res.status(200).json({ ok: true, tier: plan.tier, period: plan.period, status: subscription.status, amount_total: session.amount_total, currency: session.currency });
   } catch (err) {
     console.error('claim-checkout-session error:', err);
     res.status(500).json({

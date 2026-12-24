@@ -190,6 +190,12 @@ function goToCheckout(evt, tier){
     return false;
   }
   if (typeof trackPaywall === 'function') trackPaywall('checkout_started', { page: currentPageName(), feature: null, required_tier: tier, current_tier: lastKnownTier(), period: billingPeriod, via: 'stripe' });
+  if (typeof trackMeta === 'function') trackMeta('InitiateCheckout', {
+    content_name: 'Ritual ' + billingPeriod,
+    content_category: 'subscription',
+    currency: 'USD',
+    value: billingPeriod === 'annual' ? 99.99 : 14.99,
+  });
   openStripeCheckout(tier, billingPeriod, row);
   return false;
 }
@@ -299,6 +305,14 @@ async function claimPendingCheckout(){
     const msg = document.getElementById('pricingPurchaseMsg');
     if (msg){ msg.textContent = message; msg.className = 'save-msg err'; }
     return false;
+  }
+  if (typeof trackMeta === 'function' && body.amount_total != null){
+    trackMeta('Purchase', {
+      content_name: 'Ritual ' + (body.period || 'monthly'),
+      content_category: 'subscription',
+      currency: String(body.currency || 'usd').toUpperCase(),
+      value: Number(body.amount_total) / 100,
+    }, pending.sessionId);
   }
   clearPendingCheckoutClaim();
   forgetFetch('tier');
