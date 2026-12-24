@@ -77,7 +77,7 @@ check('it sells the annual price', sent['line_items[0][price]'], 'price_annual')
 check('it is a subscription', sent.mode, 'subscription');
 check('the free trial is carried over', sent['subscription_data[trial_period_days]'], '3');
 check('including what happens without a card', sent['subscription_data[trial_settings][end_behavior][missing_payment_method]'], 'cancel');
-check('it comes back to Subliminally', sent.success_url, 'https://www.subliminallybyfthr.com/?checkout=success#today');
+check('it comes back to Subliminally with its session id', sent.success_url, 'https://www.subliminallybyfthr.com/?checkout=success&session_id={CHECKOUT_SESSION_ID}#today');
 check('cancelling comes back too', sent.cancel_url, 'https://www.subliminallybyfthr.com/?checkout=cancelled#pricing');
 check('the webhook still gets its reference', sent.client_reference_id, 'user-abc__ritual_annual');
 check('tax settings are copied', sent['automatic_tax[enabled]'], 'true');
@@ -106,9 +106,17 @@ check('an unknown link is refused (the browser then opens the link itself)', res
 res = await call({ link: 'https://evil.example.com/x', tier: 'ritual', period: 'annual' });
 check('a link that is not even Stripe is refused', res.code, 400);
 res = await call({ link: ANNUAL, tier: 'ritual', period: 'annual' }, 'bad-token');
-check('a signed-out caller is refused', res.code, 401);
+check('an invalid sign-in token is refused', res.code, 401);
 res = await call({ link: ANNUAL, tier: '<script>', period: 'weekly' });
 check('a junk plan claim falls back to something sane', sessionBodies.at(-1).client_reference_id, 'user-abc__ritual_monthly');
+
+// Signed-out visitors go to Stripe first, then claim after account creation.
+res = await call({ link: MONTHLY, tier: 'ritual', period: 'monthly' }, null);
+sent = sessionBodies.at(-1);
+check('guest monthly checkout opens', res.code, 200);
+check('guest checkout has no account reference yet', sent.client_reference_id, undefined);
+check('guest checkout is marked for claiming', sent['metadata[guest_checkout]'], 'true');
+check('guest monthly checkout still accepts promotion codes', sent.allow_promotion_codes, 'true');
 
 // The link lookup is remembered rather than repeated on every checkout.
 const before = stripeCalls.filter(u => u.includes('payment_links')).length;

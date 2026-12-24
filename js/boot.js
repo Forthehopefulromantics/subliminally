@@ -67,7 +67,10 @@ if (sb){
     // and someone halfway through their journal should not be thrown onto
     // Today for it.
     const isNewPerson = wasId !== (currentUser && currentUser.id);
-    if (authSettled && isNewPerson && currentUser && event === 'SIGNED_IN') routeAfterAuth({ landOnToday: true });
+    if (authSettled && isNewPerson && currentUser && event === 'SIGNED_IN'){
+      routeAfterAuth({ landOnToday: true });
+      if (typeof claimPendingCheckout === 'function') claimPendingCheckout();
+    }
     if (currentUser) savePushToken();
     if (currentUser && typeof hydratePlayerPrefs === 'function') hydratePlayerPrefs();
     syncRevenueCatIdentity();
