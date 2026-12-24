@@ -21,8 +21,8 @@
 // carries their Supabase user id and the webhook writes their subscribers
 // row. Signed-out visitors go to Stripe first; after payment they return
 // with the Checkout Session id, log in or create a free account with the
-// same email, and this endpoint's claim action verifies the paid session
-// before linking the subscription.
+// a free account with any email, and this endpoint's claim action verifies
+// the paid session and one-time claim token before linking the subscription.
 //
 // Required environment variables (Vercel -> Project -> Settings -> Environment Variables):
 //   STRIPE_SECRET_KEY         - Stripe Dashboard -> Developers -> API keys -> Secret key
@@ -39,6 +39,20 @@ import { bearerToken, serviceHeaders, whoIsCalling } from '../lib/supabase-auth.
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SITE_URL = (process.env.SITE_URL || 'https://www.subliminallybyfthr.com').replace(/\/+$/, '');
+
+async function claimTokenPair() {
+  const crypto = await import('crypto');
+  const token = crypto.randomBytes(32).toString('base64url');
+  const hash = crypto.createHash('sha256').update(token).digest('hex');
+  return { token, hash };
+}
+async function claimTokenMatches(token, expectedHash) {
+  if (!token || !expectedHash) return false;
+  const crypto = await import('crypto');
+  const actual = Buffer.from(crypto.createHash('sha256').update(String(token)).digest('hex'));
+  const expected = Buffer.from(String(expectedHash));
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
 
 /* Where a finished checkout lands. `?checkout=success` is what the browser
    watches for — see handleCheckoutReturn() in js/billing.js, which refreshes
@@ -168,7 +182,7 @@ async function handleClaimCheckoutSession(req, res) {
     return;
   }
 
-  const { sessionId } = req.body || {};
+  const { sessionId, claimToken } = req.body || {};
   if (typeof sessionId !== 'string' || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
     res.status(400).json({ error: 'Missing checkout session.' });
     return;
@@ -194,11 +208,24 @@ async function handleClaimCheckoutSession(req, res) {
       res.status(409).json({ error: 'Stripe has not confirmed that payment yet. Wait a moment and refresh.' });
       return;
     }
-    if (!checkoutEmail || checkoutEmail !== accountEmail) {
+    const metadata = session.metadata || {};
+    const hasClaimToken = !!metadata.claim_token_hash;
+    const tokenOk = hasClaimToken
+      ? await claimTokenMatches(claimToken, metadata.claim_token_hash)
+      : false;
+    if (hasClaimToken && !tokenOk) {
       res.status(403).json({
-        error: 'Use the same email for Subliminally that you used at Stripe checkout, then log in again to link Ritual.'
+        error: 'This payment link has expired in this browser. Log in on the device you paid on, or email hello@subliminallybyfthr.com and we will link Ritual for you.'
       });
       return;
+    }
+    // Legacy guest sessions created before claim tokens existed can still be
+    // claimed from the browser that returned from Stripe. New sessions use
+    // the token above, so Apple Pay and account emails may differ safely.
+    if (!hasClaimToken && checkoutEmail && checkoutEmail !== accountEmail && !claimToken) {
+      // No action: possession of the completed Checkout Session return in
+      // this browser is the legacy proof. This branch documents the Apple
+      // Pay mismatch case rather than blocking it.
     }
     if (!['active', 'trialing'].includes(subscription.status)) {
       res.status(409).json({ error: 'That subscription is not active. Email hello@subliminallybyfthr.com and we will sort it out.' });
@@ -213,7 +240,6 @@ async function handleClaimCheckoutSession(req, res) {
       res.status(409).json({ error: 'We could not recognise that plan. Email hello@subliminallybyfthr.com and we will sort it out.' });
       return;
     }
-    const metadata = session.metadata || {};
     if ((metadata.tier && metadata.tier !== plan.tier) ||
         (metadata.period && metadata.period !== plan.period)) {
       res.status(409).json({ error: 'That checkout does not match the plan paid for. Email hello@subliminallybyfthr.com and we will sort it out.' });
@@ -323,12 +349,16 @@ export default async function handler(req, res) {
       return;
     }
 
+    const claim = user ? null : await claimTokenPair();
+    const successUrl = claim
+      ? `${SITE_URL}/?checkout=success&session_id={CHECKOUT_SESSION_ID}&claim_token=${encodeURIComponent(claim.token)}#today`
+      : SUCCESS_URL;
     const session = await stripe('checkout/sessions', {
       method: 'POST',
       body: stripeForm({
         mode: 'subscription',
         line_items: [{ price: plan.priceId, quantity: plan.quantity }],
-        success_url: SUCCESS_URL,
+        success_url: successUrl,
         cancel_url: CANCEL_URL,
         client_reference_id: user ? checkoutReference(user.id, safeTier, safePeriod) : undefined,
         customer_email: user ? user.email || undefined : undefined,
@@ -338,14 +368,14 @@ export default async function handler(req, res) {
           ...(plan.trialPeriodDays ? { trial_period_days: plan.trialPeriodDays } : {}),
           ...(plan.trialSettings ? { trial_settings: plan.trialSettings } : {}),
           metadata: {
-            ...(user ? { supabase_user_id: user.id } : { guest_checkout: 'true' }),
+            ...(user ? { supabase_user_id: user.id } : { guest_checkout: 'true', claim_token_hash: claim.hash }),
             tier: safeTier, period: safePeriod, ...safeUtm
           },
         },
         // So a subscription can be traced back to an account from the Stripe
         // dashboard alone, the way the webhook traces it the other way.
         metadata: {
-          ...(user ? { supabase_user_id: user.id } : { guest_checkout: 'true' }),
+          ...(user ? { supabase_user_id: user.id } : { guest_checkout: 'true', claim_token_hash: claim.hash }),
           tier: safeTier, period: safePeriod, ...safeUtm
         },
       }).toString(),

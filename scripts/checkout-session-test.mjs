@@ -117,6 +117,8 @@ check('guest monthly checkout opens', res.code, 200);
 check('guest checkout has no account reference yet', sent.client_reference_id, undefined);
 check('guest checkout is marked for claiming', sent['metadata[guest_checkout]'], 'true');
 check('guest monthly checkout still accepts promotion codes', sent.allow_promotion_codes, 'true');
+check('guest checkout carries a claim token hash', /^[a-f0-9]{64}$/.test(sent['metadata[claim_token_hash]'] || ''), true);
+check('guest success return carries the claim token', sent.success_url.includes('&claim_token='), true);
 
 // The link lookup is remembered rather than repeated on every checkout.
 const before = stripeCalls.filter(u => u.includes('payment_links')).length;
