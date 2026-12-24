@@ -46,7 +46,7 @@ globalThis.fetch = async (url, opts = {}) => {
   throw new Error('unexpected call: ' + u);
 };
 
-const { default: handler } = await import(new URL('../api/claim-checkout-session.js', import.meta.url).href);
+const { default: handler } = await import(new URL('../api/create-checkout-session.js', import.meta.url).href);
 function mockRes() {
   const r = { code: null, body: null, headers: {} };
   r.status = (c) => { r.code = c; return r; };
@@ -58,7 +58,7 @@ function mockRes() {
 }
 const call = async (body, token = 'good-token') => {
   const res = mockRes();
-  await handler({ method: 'POST', headers: { authorization: token ? 'Bearer ' + token : '' }, body }, res);
+  await handler({ method: 'POST', headers: { authorization: token ? 'Bearer ' + token : '' }, body: { action: 'claim', ...body } }, res);
   return res;
 };
 
