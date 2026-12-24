@@ -8,12 +8,14 @@
 // carry a success_url, so the web checkout goes through one of these instead
 // and lands back on Subliminally the moment the payment completes.
 //
-// Nothing about the plan is duplicated here. The browser sends the Payment
-// Link from the PLANS catalog in js/billing.js — still the one table — and
-// this function looks that link up in Stripe and copies what it sells: the
-// price, the quantity, the free trial, promotion codes, tax. So the dashboard
-// stays the thing that decides what a plan costs and how long its trial runs,
-// and a link that is not one of ours simply isn't found.
+// Nothing about the plan price is duplicated here. The browser sends the
+// Payment Link from the PLANS catalog in js/billing.js — still the one table —
+// and this function looks that link up in Stripe and copies what it sells:
+// the price, the quantity, the free trial and tax. Promotion codes are the
+// one deliberate exception: monthly checkout always allows them, so
+// NEWYEAR27 and private creator codes can be entered, and annual checkout
+// never does, so a monthly offer cannot discount the yearly plan. A link
+// that is not one of ours simply isn't found.
 //
 // The downstream flow is untouched: the session carries the same
 // client_reference_id the Payment Link was given, so
@@ -107,7 +109,6 @@ async function planForLink(url) {
     // stays the only place a plan's terms are set.
     trialPeriodDays: link.subscription_data && link.subscription_data.trial_period_days,
     trialSettings: link.subscription_data && link.subscription_data.trial_settings,
-    allowPromotionCodes: !!link.allow_promotion_codes,
     automaticTax: !!(link.automatic_tax && link.automatic_tax.enabled),
   };
   linkCache.set(url, plan);
@@ -142,13 +143,20 @@ export default async function handler(req, res) {
     return;
   }
 
-  const { link, tier, period } = req.body || {};
+  const { link, tier, period, utm } = req.body || {};
   if (typeof link !== 'string' || !/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(link)) {
     res.status(400).json({ error: 'Unknown checkout link.' });
     return;
   }
   const safeTier = /^[a-z]{1,20}$/.test(String(tier || '')) ? tier : 'ritual';
   const safePeriod = ['monthly', 'annual'].includes(String(period || '')) ? period : 'monthly';
+  const safeUtm = {};
+  if (utm && typeof utm === 'object' && !Array.isArray(utm)) {
+    for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
+      const value = utm[key];
+      if (typeof value === 'string' && /^[A-Za-z0-9._~%+\- ]{1,200}$/.test(value)) safeUtm[key] = value;
+    }
+  }
 
   try {
     const plan = await planForLink(link);
@@ -168,7 +176,7 @@ export default async function handler(req, res) {
         cancel_url: CANCEL_URL,
         client_reference_id: checkoutReference(user.id, safeTier, safePeriod),
         customer_email: user.email || undefined,
-        allow_promotion_codes: plan.allowPromotionCodes || undefined,
+        allow_promotion_codes: safePeriod === 'monthly',
         automatic_tax: plan.automaticTax ? { enabled: true } : undefined,
         subscription_data: plan.trialPeriodDays
           ? {
@@ -178,7 +186,7 @@ export default async function handler(req, res) {
           : undefined,
         // So a subscription can be traced back to an account from the Stripe
         // dashboard alone, the way the webhook traces it the other way.
-        metadata: { supabase_user_id: user.id, tier: safeTier, period: safePeriod },
+        metadata: { supabase_user_id: user.id, tier: safeTier, period: safePeriod, ...safeUtm },
       }).toString(),
     });
 

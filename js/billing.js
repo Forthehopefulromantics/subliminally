@@ -43,13 +43,13 @@ const PLANS = {
     periods: {
       monthly: {
         amountCents: 1499,      // $14.99/mo
-        priceId: null,
+        priceId: 'price_1UHpj5BiVHYI4vcXbgLYFIiu',
         link: 'https://buy.stripe.com/00weVc3Tw48PdDFdX7gYU07',
         productId: 'com.fthr.subliminally.ritual.monthly',
       },
       annual: {
         amountCents: 9999,      // $99.99/yr
-        priceId: null,
+        priceId: 'price_1UHpjQBiVHYI4vcXoiYG0uc2',
         link: 'https://buy.stripe.com/9B6eVc2PsaxdgPRg5fgYU08',
         productId: 'com.fthr.subliminally.ritual.annual',
       },
@@ -148,16 +148,43 @@ assertPlanCatalog();
    those — Apple/Google require subscriptions sold inside the app to go
    through their own billing — so on native this hands off to RevenueCat
    instead. See the RevenueCat block below for the purchase flow itself. */
-/* The pricing cards open on the yearly price and toggle down to monthly. The
-   static figures in index.html are rendered at this same period — they're what
-   shows until someone touches the toggle, so the two have to agree. */
+/* The pricing cards normally open on the yearly price. During the New Year
+   offer they open on monthly instead, because NEWYEAR27 only applies to
+   Ritual monthly on the web. Kyla opened the offer early on December 24,
+   2026, so the copy shows from that day through January 31, 2027 Pacific.
+   It stays hidden inside the native apps, where Stripe codes cannot be
+   redeemed. */
 let billingPeriod = 'annual'; // 'monthly' | 'annual'
+
+function pacificDateString(date){
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(date || new Date());
+}
+function isNewYearOfferActive(){
+  const today = pacificDateString();
+  return today >= '2026-12-24' && today <= '2027-01-31' &&
+    !(typeof isNativeApp === 'function' && isNativeApp());
+}
+function paintNewYearOffer(){
+  const active = isNewYearOfferActive();
+  const banner = document.getElementById('newYearOffer');
+  const note = document.getElementById('newYearOfferNote');
+  const terms = document.getElementById('newYearOfferTerms');
+  if (banner) banner.style.display = active ? 'block' : 'none';
+  if (note) note.style.display = active && billingPeriod === 'monthly' ? 'block' : 'none';
+  if (terms) terms.style.display = active ? 'block' : 'none';
+  return active;
+}
 
 function setBillingPeriod(period){
   billingPeriod = period;
   document.querySelectorAll('#billingToggle button').forEach(b => b.classList.toggle('active', b.dataset.period === period));
   document.querySelectorAll('.price-figure, .price-period').forEach(el => { el.textContent = el.dataset[period]; });
+  paintNewYearOffer();
 }
+
+setBillingPeriod(isNewYearOfferActive() ? 'monthly' : 'annual');
 
 /* What we tell Stripe this checkout was *meant* to be. The user id is what the
    webhook needs to find the account; the plan tag after it is what lets the
@@ -217,10 +244,16 @@ async function openStripeCheckout(tier, period, row){
     const { data } = await sb.auth.getSession();
     const token = data && data.session && data.session.access_token;
     if (!token){ fallback(); return; }
+    const params = new URLSearchParams(window.location.search);
+    const utm = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(key => {
+      const value = params.get(key);
+      if (value) utm[key] = value.slice(0, 200);
+    });
     const res = await fetch(API_BASE + '/api/create-checkout-session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify({ link: row.link, tier, period }),
+      body: JSON.stringify({ link: row.link, tier, period, utm }),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok || !body.url){
@@ -551,6 +584,7 @@ async function applyPricingVisibility(){
   const footnote = document.getElementById('pricingFootnote');
   const compare = document.getElementById('planCompare');
   const manageSub = document.getElementById('pricingManageSub');
+  const offerBanner = document.getElementById('newYearOffer');
   if (!cards.ritual) return; // pricing markup not present yet
 
   Object.values(cards).forEach(c => { if (c) c.style.display = ''; });
@@ -564,6 +598,7 @@ async function applyPricingVisibility(){
     toggle.style.display = 'none';
     footnote.style.display = 'none';
     if (compare) compare.style.display = 'none';
+    if (offerBanner) offerBanner.style.display = 'none';
     thanks.style.display = 'block';
     manageSub.style.display = 'block';
     return;
@@ -579,6 +614,8 @@ async function applyPricingVisibility(){
   document.getElementById('pricingHeading').textContent = 'Start free. Go deeper with Ritual.';
   document.getElementById('pricingSub').textContent = 'Free gives you personalized affirmations in your own voice. Ritual adds the daily practice around them — habits, journal, visualization and all-night sessions — when you are ready for it.';
   manageSub.style.display = 'none';
+  if (isNewYearOfferActive() && billingPeriod !== 'monthly') setBillingPeriod('monthly');
+  else paintNewYearOffer();
 }
 
 
