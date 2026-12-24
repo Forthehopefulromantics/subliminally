@@ -12,15 +12,17 @@
 // Payment Link from the PLANS catalog in js/billing.js — still the one table —
 // and this function looks that link up in Stripe and copies what it sells:
 // the price, the quantity, the free trial and tax. Promotion codes are the
-// one deliberate exception: monthly checkout always allows them, so
-// NEWYEAR27 and private creator codes can be entered, and annual checkout
+// one deliberate exception: monthly checkout always allows them, so codes
+// shared in specific ads or privately can be entered, and annual checkout
 // never does, so a monthly offer cannot discount the yearly plan. A link
 // that is not one of ours simply isn't found.
 //
-// The downstream flow is untouched: the session carries the same
-// client_reference_id the Payment Link was given, so
-// api/stripe-webhook.js sees the same checkout.session.completed it always
-// did and writes the same `subscribers` row.
+// Signed-in visitors keep the direct downstream flow: client_reference_id
+// carries their Supabase user id and the webhook writes their subscribers
+// row. Signed-out visitors go to Stripe first; after payment they return
+// with the Checkout Session id, log in or create a free account with the
+// same email, and api/claim-checkout-session.js verifies the paid session
+// before linking the subscription.
 //
 // Required environment variables (Vercel -> Project -> Settings -> Environment Variables):
 //   STRIPE_SECRET_KEY         - Stripe Dashboard -> Developers -> API keys -> Secret key
@@ -41,7 +43,7 @@ const SITE_URL = (process.env.SITE_URL || 'https://www.subliminallybyfthr.com').
    watches for — see handleCheckoutReturn() in js/billing.js, which refreshes
    the plan rather than making anyone sign out and back in to see it — and
    `#today` is the signed-in home, not the sales page they just bought from. */
-const SUCCESS_URL = `${SITE_URL}/?checkout=success#today`;
+const SUCCESS_URL = `${SITE_URL}/?checkout=success&session_id={CHECKOUT_SESSION_ID}#today`;
 const CANCEL_URL = `${SITE_URL}/?checkout=cancelled#pricing`;
 
 /* A Payment Link's configuration, once we have looked it up. Warm lambdas keep
@@ -134,12 +136,14 @@ export default async function handler(req, res) {
     return;
   }
 
-  // Who is checking out is decided by their Supabase token, never by anything
-  // the request says about itself — the user id in client_reference_id is what
-  // the webhook grants a subscription to.
-  const user = await whoIsCalling(bearerToken(req));
-  if (!user) {
-    res.status(401).json({ error: 'Sign in first.' });
+  // A Supabase token is optional now: signed-out visitors check out on Stripe
+  // first and claim the subscription after creating/logging into an account.
+  // If a token is present but invalid, refuse rather than silently treating
+  // a signed-in person as a guest and splitting their subscription away.
+  const token = bearerToken(req);
+  const user = token ? await whoIsCalling(token) : null;
+  if (token && !user) {
+    res.status(401).json({ error: 'Your sign-in expired. Log in again and retry checkout.' });
     return;
   }
 
@@ -174,19 +178,24 @@ export default async function handler(req, res) {
         line_items: [{ price: plan.priceId, quantity: plan.quantity }],
         success_url: SUCCESS_URL,
         cancel_url: CANCEL_URL,
-        client_reference_id: checkoutReference(user.id, safeTier, safePeriod),
-        customer_email: user.email || undefined,
+        client_reference_id: user ? checkoutReference(user.id, safeTier, safePeriod) : undefined,
+        customer_email: user ? user.email || undefined : undefined,
         allow_promotion_codes: safePeriod === 'monthly',
         automatic_tax: plan.automaticTax ? { enabled: true } : undefined,
-        subscription_data: plan.trialPeriodDays
-          ? {
-              trial_period_days: plan.trialPeriodDays,
-              ...(plan.trialSettings ? { trial_settings: plan.trialSettings } : {}),
-            }
-          : undefined,
+        subscription_data: {
+          ...(plan.trialPeriodDays ? { trial_period_days: plan.trialPeriodDays } : {}),
+          ...(plan.trialSettings ? { trial_settings: plan.trialSettings } : {}),
+          metadata: {
+            ...(user ? { supabase_user_id: user.id } : { guest_checkout: 'true' }),
+            tier: safeTier, period: safePeriod, ...safeUtm
+          },
+        },
         // So a subscription can be traced back to an account from the Stripe
         // dashboard alone, the way the webhook traces it the other way.
-        metadata: { supabase_user_id: user.id, tier: safeTier, period: safePeriod, ...safeUtm },
+        metadata: {
+          ...(user ? { supabase_user_id: user.id } : { guest_checkout: 'true' }),
+          tier: safeTier, period: safePeriod, ...safeUtm
+        },
       }).toString(),
     });
 

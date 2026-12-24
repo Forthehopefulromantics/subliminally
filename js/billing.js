@@ -148,43 +148,17 @@ assertPlanCatalog();
    those — Apple/Google require subscriptions sold inside the app to go
    through their own billing — so on native this hands off to RevenueCat
    instead. See the RevenueCat block below for the purchase flow itself. */
-/* The pricing cards normally open on the yearly price. During the New Year
-   offer they open on monthly instead, because NEWYEAR27 only applies to
-   Ritual monthly on the web. Kyla opened the offer early on December 24,
-   2026, so the copy shows from that day through January 31, 2027 Pacific.
-   It stays hidden inside the native apps, where Stripe codes cannot be
-   redeemed. */
+/* The pricing cards open on the yearly price and toggle down to monthly. The
+   static figures in index.html are rendered at this same period. Promotional
+   codes are not advertised on the site; people who received one in an ad can
+   enter it on Stripe's monthly checkout page. */
 let billingPeriod = 'annual'; // 'monthly' | 'annual'
-
-function pacificDateString(date){
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).format(date || new Date());
-}
-function isNewYearOfferActive(){
-  const today = pacificDateString();
-  return today >= '2026-12-24' && today <= '2027-01-31' &&
-    !(typeof isNativeApp === 'function' && isNativeApp());
-}
-function paintNewYearOffer(){
-  const active = isNewYearOfferActive();
-  const banner = document.getElementById('newYearOffer');
-  const note = document.getElementById('newYearOfferNote');
-  const terms = document.getElementById('newYearOfferTerms');
-  if (banner) banner.style.display = active ? 'block' : 'none';
-  if (note) note.style.display = active && billingPeriod === 'monthly' ? 'block' : 'none';
-  if (terms) terms.style.display = active ? 'block' : 'none';
-  return active;
-}
 
 function setBillingPeriod(period){
   billingPeriod = period;
   document.querySelectorAll('#billingToggle button').forEach(b => b.classList.toggle('active', b.dataset.period === period));
   document.querySelectorAll('.price-figure, .price-period').forEach(el => { el.textContent = el.dataset[period]; });
-  paintNewYearOffer();
 }
-
-setBillingPeriod(isNewYearOfferActive() ? 'monthly' : 'annual');
 
 /* What we tell Stripe this checkout was *meant* to be. The user id is what the
    webhook needs to find the account; the plan tag after it is what lets the
@@ -198,12 +172,12 @@ function checkoutReference(userId, tier, period){
 
 function goToCheckout(evt, tier){
   evt.preventDefault();
-  if (!currentUser){
-    openAuthModal();
-    document.getElementById('authSub').textContent = 'Create an account first, then tap the plan again — this is how we link your subscription to your account.';
-    return false;
-  }
   if (isNativeApp()){
+    if (!currentUser){
+      openAuthModal('signup');
+      document.getElementById('authSub').textContent = 'Log in or create your free account first, then tap the plan again.';
+      return false;
+    }
     if (typeof trackPaywall === 'function') trackPaywall('checkout_started', { page: currentPageName(), feature: null, required_tier: tier, current_tier: lastKnownTier(), period: billingPeriod, via: 'revenuecat' });
     purchaseTier(tier, billingPeriod);
     return false;
@@ -225,25 +199,41 @@ function goToCheckout(evt, tier){
    page is set once, in the dashboard, for everybody — so paying used to leave
    people on a Stripe receipt with no route back into the app. So the web
    checkout asks the server for a Checkout Session built from that same link
-   (api/create-checkout-session.js): same price, same free trial, same
-   client_reference_id, and a success_url that lands back on Today.
+   (api/create-checkout-session.js): same price, same free trial, and a
+   success_url that lands back on Subliminally.
+
+   Signed-out visitors go to Stripe first. After payment, the success return
+   prompts them to log in or create their free account with the same email,
+   then api/claim-checkout-session.js verifies the paid Stripe session and
+   links the subscription to that account. Signed-in visitors keep the older
+   direct link through client_reference_id and the webhook.
 
    It happens in this tab rather than a new one, because the whole point is
-   coming back. If the server can't build a session for any reason, the raw
-   Payment Link still opens exactly as it did before — a checkout that works
-   without the trip home beats no checkout at all. */
+   coming back. The raw Payment Link is only a fallback for signed-in
+   visitors; a signed-out fallback would create a subscription with no safe
+   way back to an account. */
 async function openStripeCheckout(tier, period, row){
   const msg = document.getElementById('pricingPurchaseMsg');
-  const reference = checkoutReference(currentUser.id, tier, period);
+  const reference = currentUser ? checkoutReference(currentUser.id, tier, period) : null;
   const fallback = () => {
+    if (!reference){
+      if (msg){
+        msg.textContent = 'Checkout could not open just now. Please try again in a moment.';
+        msg.className = 'save-msg err';
+      }
+      return;
+    }
     window.open(row.link + '?client_reference_id=' + encodeURIComponent(reference), '_blank');
     if (msg){ msg.textContent = 'Checkout opened in a new tab.'; msg.className = 'save-msg'; }
   };
   if (msg){ msg.textContent = 'Opening secure checkout…'; msg.className = 'save-msg'; }
   try {
-    const { data } = await sb.auth.getSession();
-    const token = data && data.session && data.session.access_token;
-    if (!token){ fallback(); return; }
+    let token = null;
+    if (currentUser && sb){
+      const { data } = await sb.auth.getSession();
+      token = data && data.session && data.session.access_token;
+      if (!token){ fallback(); return; }
+    }
     const params = new URLSearchParams(window.location.search);
     const utm = {};
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(key => {
@@ -252,20 +242,69 @@ async function openStripeCheckout(tier, period, row){
     });
     const res = await fetch(API_BASE + '/api/create-checkout-session', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      },
       body: JSON.stringify({ link: row.link, tier, period, utm }),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok || !body.url){
-      console.warn('checkout session unavailable, opening the Payment Link instead:', body.error || res.status);
+      console.warn('checkout session unavailable:', body.error || res.status);
       fallback();
       return;
     }
     window.location.assign(body.url);
   } catch (e){
-    console.warn('checkout session failed, opening the Payment Link instead:', e);
+    console.warn('checkout session failed:', e);
     fallback();
   }
+}
+
+const PENDING_CHECKOUT_CLAIM_KEY = 'subliminally_pending_checkout_claim';
+function rememberPendingCheckoutClaim(sessionId){
+  try {
+    localStorage.setItem(PENDING_CHECKOUT_CLAIM_KEY, JSON.stringify({
+      sessionId, savedAt: Date.now()
+    }));
+  } catch(e){}
+}
+function pendingCheckoutClaim(){
+  try {
+    const pending = JSON.parse(localStorage.getItem(PENDING_CHECKOUT_CLAIM_KEY) || 'null');
+    if (!pending || !/^cs_[A-Za-z0-9_]+$/.test(pending.sessionId || '')) return null;
+    if (Date.now() - Number(pending.savedAt || 0) > 7 * 24 * 60 * 60 * 1000) return null;
+    return pending.sessionId;
+  } catch(e){ return null; }
+}
+function clearPendingCheckoutClaim(){
+  try { localStorage.removeItem(PENDING_CHECKOUT_CLAIM_KEY); } catch(e){}
+}
+
+async function claimPendingCheckout(){
+  const sessionId = pendingCheckoutClaim();
+  if (!sessionId || !sb || !currentUser) return false;
+  const { data } = await sb.auth.getSession();
+  const token = data && data.session && data.session.access_token;
+  if (!token) return false;
+  const res = await fetch(API_BASE + '/api/claim-checkout-session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ sessionId }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok){
+    const message = body.error || 'Your payment is safe, but we could not link it to this account yet.';
+    showAppToast(message, 'err', 14000);
+    const msg = document.getElementById('pricingPurchaseMsg');
+    if (msg){ msg.textContent = message; msg.className = 'save-msg err'; }
+    return false;
+  }
+  clearPendingCheckoutClaim();
+  forgetFetch('tier');
+  await refreshPlanEverywhere();
+  showAppToast(`You're in — welcome to ${TIER_LABEL[body.tier] || 'Ritual'}.`, 'ok');
+  return true;
 }
 
 /* ---------------- BACK FROM STRIPE ----------------
@@ -319,18 +358,33 @@ async function refreshPlanEverywhere(){
 async function handleCheckoutReturn(){
   const params = new URLSearchParams(location.search);
   const outcome = params.get('checkout');
-  if (!outcome) return;
+  const sessionId = params.get('session_id');
+  if (outcome === 'success' && sessionId && /^cs_[A-Za-z0-9_]+$/.test(sessionId)){
+    rememberPendingCheckoutClaim(sessionId);
+  }
+  if (!outcome){
+    if (currentUser && pendingCheckoutClaim()) await claimPendingCheckout();
+    return;
+  }
   // Take it out of the address bar straight away, so a refresh — or a shared
-  // link — doesn't replay any of this.
+  // link — doesn't replay any of this. The pending claim above is what carries
+  // a guest purchase through account creation.
   params.delete('checkout'); params.delete('session_id');
   const rest = params.toString();
   history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
   if (outcome !== 'success') return;
-  if (!sb || !currentUser) return;
+
+  if (!currentUser){
+    openAuthModal('signup');
+    document.getElementById('authSub').textContent =
+      'Payment received. Log in or create your free account with the same email you used at Stripe checkout, and we will link Ritual to it.';
+    showAppToast('Payment received — log in or create your free account to finish setting up Ritual.', 'ok', 14000);
+    return;
+  }
+  if (!sb) return;
+  if (pendingCheckoutClaim() && await claimPendingCheckout()) return;
 
   const msg = document.getElementById('pricingPurchaseMsg');
-  /* On both: the pricing block is where this message has always gone, and the
-     page somebody actually lands on is Today, where that block is hidden. */
   const say = (text, cls) => {
     if (msg){ msg.textContent = text; msg.className = 'save-msg' + (cls ? ' ' + cls : ''); }
     showAppToast(text, cls);
@@ -348,8 +402,6 @@ async function handleCheckoutReturn(){
       return;
     }
   }
-  // Paid, but the webhook hasn't landed yet. Say so plainly rather than
-  // showing the free plan as though nothing happened.
   await refreshPlanEverywhere();
   say("Payment received — your membership is taking a moment to activate. Refresh in a minute, and email hello@subliminallybyfthr.com if it's still not here.", 'err');
 }
@@ -584,7 +636,6 @@ async function applyPricingVisibility(){
   const footnote = document.getElementById('pricingFootnote');
   const compare = document.getElementById('planCompare');
   const manageSub = document.getElementById('pricingManageSub');
-  const offerBanner = document.getElementById('newYearOffer');
   if (!cards.ritual) return; // pricing markup not present yet
 
   Object.values(cards).forEach(c => { if (c) c.style.display = ''; });
@@ -598,7 +649,6 @@ async function applyPricingVisibility(){
     toggle.style.display = 'none';
     footnote.style.display = 'none';
     if (compare) compare.style.display = 'none';
-    if (offerBanner) offerBanner.style.display = 'none';
     thanks.style.display = 'block';
     manageSub.style.display = 'block';
     return;
@@ -614,8 +664,6 @@ async function applyPricingVisibility(){
   document.getElementById('pricingHeading').textContent = 'Start free. Go deeper with Ritual.';
   document.getElementById('pricingSub').textContent = 'Free gives you personalized affirmations in your own voice. Ritual adds the daily practice around them — habits, journal, visualization and all-night sessions — when you are ready for it.';
   manageSub.style.display = 'none';
-  if (isNewYearOfferActive() && billingPeriod !== 'monthly') setBillingPeriod('monthly');
-  else paintNewYearOffer();
 }
 
 

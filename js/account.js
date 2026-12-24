@@ -533,7 +533,10 @@ async function submitAuth(){
 
   // Signed up, but Supabase requires clicking an email link before there's a real session.
   if (wasSignup && !data.session){
-    msg.innerHTML = 'Account created. Check your email and click the confirmation link before logging in.<br><button type="button" class="auth-inline-btn" onclick="resendSignupConfirmation()">Resend confirmation email</button><br><small>Also check spam or junk if it does not arrive within a few minutes.</small>';
+    const claimNote = typeof pendingCheckoutClaim === 'function' && pendingCheckoutClaim()
+      ? '<br><small>Your Ritual payment is saved. After confirming and logging in with this same email, we will link it to your account.</small>'
+      : '';
+    msg.innerHTML = 'Account created. Check your email and click the confirmation link before logging in.<br><button type="button" class="auth-inline-btn" onclick="resendSignupConfirmation()">Resend confirmation email</button><br><small>Also check spam or junk if it does not arrive within a few minutes.</small>' + claimNote;
     msg.className = 'auth-msg ok';
     return;
   }
