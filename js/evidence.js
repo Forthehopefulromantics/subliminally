@@ -121,15 +121,22 @@ function setEvidenceTab(tab){
 /* ---------------- HOME: the piggy bank ---------------- */
 function renderEvidenceHome(){
   evEditingId = null;
+  const latest = evEntries.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
   evBody().innerHTML = `
-    <div class="pl-eyebrow">Evidence Bank</div>
-    <h2 class="pl-title">Deposit when you\u2019re confident.<em>Withdraw when you\u2019re doubtful.</em></h2>
-    <p class="pl-sub">Real proof of what you\u2019ve done and who you\u2019re becoming \u2014 kept private, and yours to take back out.</p>
-    <div class="pl-pig big" id="plPig">${PlayfulArt.pigSvg()}</div>
-    ${evCountText()}
-    <button class="pl-btn" onclick="setEvidenceTab('deposit')">Deposit</button>
-    <button class="pl-btn soft" onclick="setEvidenceTab('withdraw')">Withdraw</button>
-    <button class="pl-btn cream" onclick="setEvidenceTab('all')">All evidence</button>
+    <h2 class="sx-h">Evidence</h2>
+    <p class="sx-tag">Deposit when you\u2019re confident. Withdraw when you\u2019re doubtful.</p>
+    <div class="sx-bank">
+      <div class="pl-pig big" id="plPig">${PlayfulArt.pigSvg({ label: 'Your lilac piggy bank' })}</div>
+      ${evCountText()}
+      <div class="sx-bankrow">
+        <button class="pl-btn" onclick="setEvidenceTab('deposit')">Deposit</button>
+        <button class="pl-btn soft" onclick="setEvidenceTab('withdraw')">Withdraw</button>
+      </div>
+      <h3>Recent proof</h3>
+      ${latest ? `<div class="sx-ticket"><i aria-hidden="true">\u2605</i><span>${pwEscape(latest.title)}</span></div>`
+        : '<p>Your bank is empty. Tap Deposit and write down one thing you did, however small.</p>'}
+      <button class="pl-btn cream" onclick="setEvidenceTab('all')">All evidence</button>
+    </div>
     ${PlayfulArt.prefsHtml()}`;
 }
 
@@ -159,13 +166,12 @@ function renderEvidenceDeposit(prefill){
       </div>
       <label class="ev-field"><span>Tags <em>(optional, comma separated)</em></span>
         <input id="evTags" type="text" placeholder="courage, work, consistency" value="${pwEscape((e.tags || []).join(', '))}"></label>
-      <details${e.photo_path || e.mandala_node_id || e.link_kind ? ' open' : ''}><summary>Photo, Life Plan goal and more</summary>
+      <details${e.photo_path || e.mandala_node_id || e.link_kind ? ' open' : ''}><summary>${evMandalaChoices.length ? 'Photo, Life Plan goal and more' : 'Photo and more'}</summary>
         <label class="ev-field"><span>Photo or screenshot <em>(optional)</em></span>
           <input id="evPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label>
         ${e.photo_path && evPhotoUrls[e.photo_path] ? `<div class="ev-photo-keep"><img src="${pwEscape(evPhotoUrls[e.photo_path])}" alt="Your saved photo"> <span>Keeping the photo you saved. Choose a new one to replace it.</span></div>` : ''}
-        <label class="ev-field"><span>Connect to a Life Plan goal <em>(optional)</em></span>
+        <label class="ev-field"${evMandalaChoices.length ? '' : ' hidden'}><span>Connect to a Life Plan goal <em>(optional)</em></span>
           <select id="evGoal"><option value="">Not linked</option>${choices}</select></label>
-        ${evMandalaChoices.length ? '' : '<div class="ev-hint">Your Life Plan goals will appear here once you have made a plan.</div>'}
         <div class="ev-row">
           <label class="ev-field"><span>Connect to</span>
             <select id="evLinkKind"><option value="">Nothing</option>

@@ -41,10 +41,10 @@ const step = (n, s) => console.log(`✔ ${n}. ${s}`);
   const log = () => page.evaluate(() => JSON.parse(localStorage.getItem('mocklog') || '[]'));
   const openLibrary = async () => {
     await page.evaluate(async () => { document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); showLibraryPage(); await loadMyLibrary({ force: true }); });
-    await page.waitForSelector('.lib-adjust', { state: 'visible' });
+    await page.waitForSelector('.sx-more summary', { state: 'visible' });
   };
   const openEditor = async () => {
-    await page.click('.lib-adjust');
+    await page.click('.sx-more summary'); await page.click('.lib-adjust');
     await page.waitForSelector('#aeFreqs .ae-card');
   };
 
@@ -199,7 +199,7 @@ const step = (n, s) => console.log(`✔ ${n}. ${s}`);
   await page.goto(BASE + '/'); await page.waitForFunction(() => document.body.getAttribute('data-auth') === 'out');
   await page.evaluate(() => localStorage.setItem('mock_logged_in', '1'));
   await boot(); await openLibrary();
-  await page.click(`#libItem-${id} .lib-adjust`); await page.waitForSelector('#aeFreqs .ae-card.sel');
+  await page.click(`#libItem-${id} .sx-more summary`); await page.click(`#libItem-${id} .lib-adjust`); await page.waitForSelector('#aeFreqs .ae-card.sel');
   assert.deepEqual(await page.$$eval('#aeFreqs .ae-card.sel', e => e.map(x => x.dataset.hz)), ['432']);
   console.log('✔ logout → login: saved mix reopens (432 Hz)');
   await page.click('.audio-editor .ps-close');

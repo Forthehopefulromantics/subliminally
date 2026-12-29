@@ -1,0 +1,168 @@
+/* sanctuary-ui.css — Candlelight Modern: Subliminals, Rituals, Journals, Evidence
+   and the four-tab bar. The sky itself (js/sky.js) is untouched. */
+:root{ --sx-gold:#E9BB77; --sx-cream:#FFF3DD; --sx-lilac:#DCCEF5; --sx-sage:#B8CABB; --sx-ink:#252039; --sx-ink2:#514666; }
+body[data-sky="day"]{ --sx-surface:#FFF5E5; --sx-text:#252039; --sx-sub:#514666; --sx-nav:#FFF3DD; --sx-line:rgba(37,32,57,.14); }
+body[data-sky="night"]{ --sx-surface:#24223C; --sx-text:#FFF3DD; --sx-sub:#DCCEF5; --sx-nav:#17182D; --sx-line:rgba(220,206,245,.22); }
+
+/* ---------- shared page heading ---------- */
+body.sx #library .page-head, body.sx #rituals > .page-head, body.sx #journal > .page-head{ padding-left:20px; padding-right:20px; }
+body.sx #library .profile-page-back, body.sx #rituals .profile-page-back, body.sx #journal .profile-page-back, body.sx #evidence .profile-page-back{ display:none; }
+body.sx #library .section-head, body.sx #rituals .section-head, body.sx #journal .section-head{ text-align:left; margin:0 auto 24px; max-width:640px; }
+body.sx #library .section-head .eyebrow, body.sx #library .section-head p,
+body.sx #rituals .section-head .eyebrow, body.sx #rituals .section-head p,
+body.sx #journal .section-head .eyebrow, body.sx #journal .section-head p{ display:none; }
+body.sx #library .section-head h2, body.sx #rituals .section-head h2, body.sx #journal .section-head h2, body.sx #evidence .sx-h{
+  font:600 32px/38px var(--serif); color:var(--sx-text); margin:0; max-width:none; text-align:left; }
+body.sx #library, body.sx #rituals, body.sx #journal, body.sx #evidence{ padding-top:24px; border-top:0; }
+body.sx #evidence.pl-on > .wrap{ padding-top:0; }
+@media (min-width:761px){ body.sx #library, body.sx #rituals, body.sx #journal, body.sx #evidence{ padding-top:104px; } }
+
+.sx-cta{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:52px; border:0; border-radius:12px;
+  background:var(--sx-gold); color:var(--sx-ink); font:600 16px/24px var(--sans); cursor:pointer; padding:10px 16px; }
+.sx-cta:disabled{ background:var(--sx-sage); cursor:default; }
+.sx :where(.sx-cta, .sx-tabbar button, .sx-book, .sx-deckbar button, .sx-seg button, .sx-more summary, .sx-link):focus-visible{ outline:3px solid #8E6FD1; outline-offset:2px; }
+.sx-link{ background:none; border:0; min-height:44px; padding:8px 4px; color:var(--sx-text); font:500 14px var(--sans); text-decoration:underline; cursor:pointer; }
+
+/* ---------- bottom tab bar ---------- */
+.sx-tabbar{ display:none; }
+@media (max-width:760px){
+  body.sx-tabs .sx-tabbar{ display:grid; grid-template-columns:repeat(4,1fr); position:fixed; left:0; right:0; bottom:0; z-index:300;
+    background:var(--sx-nav); border-top:1px solid var(--sx-line); padding:0 4px env(safe-area-inset-bottom,0px); }
+  body.sx-tabs{ padding-bottom:calc(72px + env(safe-area-inset-bottom,0px)); }
+  body.sx-tabs .mobile-nav-toggle, body.sx-tabs .nav-links{ display:none !important; }
+  body.sx-tabs .now-bar{ bottom:calc(64px + env(safe-area-inset-bottom,0px)); padding-bottom:10px; }
+  body.sx-tabs:has(.now-bar.on){ padding-bottom:calc(150px + env(safe-area-inset-bottom,0px)); }
+  body.sx-tabs .app-toast, body.sx-tabs .pl-win{ bottom:calc(76px + env(safe-area-inset-bottom,0px)); }
+}
+.sx-tabbar button{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; height:64px; min-width:0;
+  background:none; border:0; color:var(--sx-sub); font:500 12px/16px var(--sans); cursor:pointer; }
+.sx-tabbar svg{ width:24px; height:24px; }
+.sx-tabbar button span{ padding:0 6px; border-radius:6px; }
+body[data-sky="day"] .sx-tabbar button[aria-current="page"]{ color:var(--sx-ink); font-weight:600; }
+body[data-sky="day"] .sx-tabbar button[aria-current="page"] span{ background:var(--sx-gold); }
+body[data-sky="night"] .sx-tabbar button[aria-current="page"]{ color:var(--sx-gold); font-weight:600; }
+
+/* ---------- Subliminals: record collection ---------- */
+body.sx #library > .wrap{ max-width:960px; margin:0 auto; padding-left:20px; padding-right:20px; }
+body.sx #library .journal-tabs{ margin-left:0; }
+#myLibraryPanel{ display:flex; flex-direction:column; }
+body.sx #sxSearchWrap{ margin:0 0 16px; }
+#sxSearch{ width:100%; box-sizing:border-box; min-height:48px; border-radius:12px; border:1px solid var(--sx-line); background:var(--sx-cream); color:var(--sx-ink); padding:10px 16px; font:400 16px var(--sans); }
+#sxSearch::placeholder{ color:var(--sx-ink2); }
+body.sx #myLibraryList.profile-list{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 16px; align-items:start; }
+@media (max-width:339px){ body.sx #myLibraryList.profile-list{ grid-template-columns:1fr; } }
+@media (min-width:761px){ body.sx #myLibraryList.profile-list{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+body.sx #myLibraryList > :not(.sx-tile){ grid-column:1/-1; }
+body.sx #library .sx-tile.profile-item{ background:none; border:0; box-shadow:none; padding:0; backdrop-filter:none; -webkit-backdrop-filter:none; position:relative; min-width:0; }
+body.sx #library .sx-tile.sx-hidden{ display:none; }
+.sx-record{ position:relative; padding-right:12%; }
+.sx-record::before{ content:''; position:absolute; right:0; top:6%; width:62%; aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle,#E9BB77 0 11%,#17182D 12% 34%,#3a3852 35% 36%,#17182D 37% 52%,#3a3852 53% 54%,#17182D 55%); }
+body.sx #library .sx-tile .lib-cover{ display:block; width:100%; height:auto; aspect-ratio:1; border-radius:12px; border:2px solid var(--sx-cream); box-sizing:border-box; background:var(--sx-lilac); }
+.sx-art{ position:absolute; inset:0; width:100%; height:100%; }
+.sx-art-pet{ position:absolute; left:12%; bottom:8%; width:66%; height:auto; }
+body.sx #library .sx-tile .lib-cover img:not(.sx-art-pet){ z-index:1; }
+body.sx #library .sx-tile .lib-cover.has-art .sx-art-pet{ display:none; }
+body.sx #library .sx-tile .lib-cover button.lib-play{ position:absolute; inset:auto 6px 6px auto; z-index:2; width:44px; height:44px; border-radius:50%;
+  display:grid; place-items:center; background:var(--sx-cream); color:var(--sx-ink); border:2px solid var(--sx-ink); font-size:15px; }
+body.sx #library .sx-tile .lib-cover button.lib-play.is-playing{ background:var(--sx-gold); }
+body.sx #library .sx-tile .lib-play-icon{ position:static; width:auto; height:auto; background:none; font-size:inherit; }
+body.sx #library .sx-tile .lib-play.is-playing .lib-play-icon{ font-size:0; }
+body.sx #library .sx-tile .lib-play.is-loading .lib-play-icon{ font-size:0; }
+.sx-tileinfo{ display:flex; align-items:flex-start; gap:4px; margin-top:8px; }
+.sx-tileinfo > div{ flex:1; min-width:0; }
+body.sx #library .sx-tile .lib-title-text{ font:500 15px/20px var(--sans); color:var(--sx-text); }
+body.sx #library .sx-tile .meta, body.sx #library .sx-tile .lib-now{ color:var(--sx-sub); font-size:13px; }
+body.sx #library .sx-tile .lib-title-row{ flex-wrap:wrap; }
+.sx-more{ position:static; flex:0 0 auto; }
+.sx-more summary{ list-style:none; width:44px; height:44px; margin-top:-10px; display:grid; place-items:center; color:var(--sx-text); font-size:20px; cursor:pointer; border-radius:12px; }
+.sx-more summary::-webkit-details-marker{ display:none; }
+body.sx #library .sx-tile .sx-more .lib-actions{ position:absolute; z-index:20; top:100%; width:200px; left:0; display:flex; flex-direction:column; align-items:stretch; gap:0;
+  margin:4px 0 0; padding:6px; background:var(--sx-cream); border:1px solid rgba(37,32,57,.18); border-radius:12px; box-shadow:0 12px 30px rgba(20,16,40,.3); }
+body.sx #library .sx-tile:nth-child(even) .sx-more .lib-actions{ left:auto; right:0; }
+body.sx #library .sx-tile .sx-more .lib-actions button{ min-height:44px; text-align:left; background:none; border:0; border-radius:8px; color:var(--sx-ink); font:500 14px var(--sans); text-decoration:none; padding:8px 10px; margin:0; cursor:pointer; }
+body.sx #library #myLibraryCreate.lib-create{ order:9; position:static; justify-content:center; min-height:52px; margin:24px 0 0; padding:10px 16px; border:0; border-radius:12px; background:var(--sx-gold); box-shadow:none; }
+body.sx #library #myLibraryCreate .lib-create-sub, body.sx #library #myLibraryCreate .lib-create-arrow, body.sx #library #myLibraryCreate .lib-create-star{ display:none; }
+body.sx #library #myLibraryCreate .lib-create-text{ flex:0; white-space:nowrap; }
+body.sx #library #myLibraryCreate .lib-create-title{ color:var(--sx-ink); font:600 16px var(--sans); }
+body.sx #library #myLibraryCreate .lib-create-plus{ width:auto; height:auto; background:none; color:var(--sx-ink); }
+
+/* ---------- Rituals: swipeable deck ---------- */
+body.sx #habitsPanel{ max-width:460px; margin:0 auto; }
+.sx-seg{ display:grid; grid-template-columns:repeat(3,1fr); background:var(--sx-lilac); border-radius:999px; padding:4px; margin:0 0 16px; }
+.sx-seg button{ min-height:44px; border:0; border-radius:999px; background:none; color:var(--sx-ink); font:500 14px var(--sans); cursor:pointer; }
+.sx-seg button[aria-pressed="true"]{ background:var(--sx-gold); font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+.sx-deck{ display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; align-items:flex-start; }
+.sx-deck::-webkit-scrollbar{ display:none; }
+body.sx #rituals .sx-deck .habit-block{ flex:0 0 calc(100% - 28px); box-sizing:border-box; scroll-snap-align:start; min-width:0; margin:0; padding:16px;
+  background:#FFF3DD; border:1px solid #C9B8EA; border-radius:16px; box-shadow:4px 4px 0 #DCCEF5;
+  /* a cream card in both skies, so the tokens inside it are always the dark-on-light set */
+  --moonlight:#252039; --haze:#514666; --faint:#514666; --lilac:#5B4591; --candle:#7A4E0C; --dusk:rgba(37,32,57,.16); --veil:#fff; --midnight-2:#fff; --hairline:rgba(37,32,57,.1); --sunk:rgba(37,32,57,.05); color:#252039; }
+body.sx #rituals .habit-block-head{ display:block; margin:0; }
+body.sx #rituals .habit-block-head .eyebrow{ display:none; }
+body.sx #rituals .habit-block-head h3{ font:600 22px/28px var(--serif); color:var(--sx-ink); margin:0; }
+body.sx #rituals .habit-block-count{ display:block; font-size:13px; color:var(--sx-ink2); margin-top:4px; }
+.sx-day{ font:500 14px/20px var(--sans); color:var(--sx-ink2); }
+.sx-hero{ display:flex; justify-content:center; align-items:flex-end; gap:8px; height:132px; margin:8px 0; }
+.sx-hero .sx-pet{ height:100%; width:auto; max-width:100%; object-fit:contain; }
+.sx-hero[hidden]{ display:none; }
+body.sx #rituals .sx-deck .habit-block:not(.sx-editing) .habit-row:not(.habit-row-blank){ display:flex; align-items:center; gap:10px; flex-wrap:nowrap; background:none; border:0; padding:2px 0; min-height:48px; }
+body.sx #rituals .sx-deck .habit-block:not(.sx-editing) :is(.habit-order,.habit-week,.habit-streak,.habit-mins,.habit-core-toggle,.habit-delete,.habit-core-hint,.habit-more-slots){ display:none; }
+body.sx #rituals .sx-deck .habit-block:not(.sx-editing):has(.habit-check) :is(.habit-row-blank,.habit-suggest-row){ display:none; }
+body.sx #rituals .sx-deck .habit-check{ flex:0 0 44px; width:44px; height:44px; border-radius:50%; }
+body.sx #rituals .sx-deck .habit-check:not(.done){ color:transparent; border:2px solid var(--sx-ink2); background:none; }
+body.sx #rituals .sx-deck .habit-check.done{ background:var(--sx-gold); border-color:var(--sx-gold); color:var(--sx-ink); }
+body.sx #rituals .sx-deck .habit-block:not(.sx-editing) input.habit-name{ flex:1; min-width:0; background:none; border:0; color:var(--sx-ink); font:400 16px/24px var(--sans); padding:0; text-overflow:ellipsis; }
+.sx-cardfoot{ margin-top:12px; display:flex; flex-direction:column; align-items:stretch; }
+.sx-cardfoot .sx-link{ color:var(--sx-ink); }
+.sx-deckbar{ display:flex; align-items:center; justify-content:space-between; margin:16px 0 8px; }
+.sx-deckbar > button{ width:52px; height:44px; border-radius:999px; border:0; background:var(--sx-cream); color:var(--sx-ink); font-size:20px; cursor:pointer; }
+.sx-deckbar > button:disabled{ opacity:.45; }
+.sx-dots{ display:flex; }
+.sx-dots button{ width:44px; height:44px; border:0; background:none; cursor:pointer; display:grid; place-items:center; }
+.sx-dots button::after{ content:''; width:10px; height:10px; border-radius:50%; background:var(--sx-sub); }
+.sx-dots button[aria-current="true"]::after{ width:24px; border-radius:6px; background:var(--sx-gold); box-shadow:0 0 0 1px var(--sx-ink); }
+.sx-pick{ display:flex; align-items:center; justify-content:center; gap:8px; color:var(--sx-text); font:500 14px var(--sans); }
+.sx-pick select{ min-height:44px; border-radius:12px; border:1px solid var(--sx-line); background:var(--sx-cream); color:var(--sx-ink); padding:6px 12px; font:400 14px var(--sans); }
+
+/* ---------- Journals: bookshelf ---------- */
+.sx-shelf{ display:none; max-width:640px; margin:0 auto; background:var(--sx-surface); border-radius:16px; padding:16px; box-sizing:border-box; }
+body.sx #journal.sx-has-access:not(.sx-open) .sx-shelf{ display:block; }
+body.sx #journal.sx-has-access:not(.sx-open) :is(.journal-tabs,.journal-prompt,.journal-philosophy,#journalPanel){ display:none !important; }
+body.sx #journal:not(.sx-has-access) .sx-back, body.sx #journal:not(.sx-open) .sx-back{ display:none; }
+.sx-book{ display:flex; align-items:center; gap:16px; width:100%; min-height:44px; padding:12px 0; background:none; border:0; border-bottom:1px solid var(--sx-line); text-align:left; color:var(--sx-text); cursor:pointer; }
+.sx-book svg.sx-cover{ flex:0 0 88px; width:88px; height:88px; border-radius:6px 10px 10px 6px; }
+.sx-book b{ display:block; font:600 22px/28px var(--serif); }
+.sx-book small{ display:block; font:400 14px/20px var(--sans); color:var(--sx-sub); }
+.sx-book > span{ flex:1; min-width:0; }
+.sx-shelf .sx-cta{ margin-top:16px; }
+.sx-back{ display:block; margin:0 auto 8px; }
+
+/* ---------- Evidence: the bank ---------- */
+body.sx #evidence .sx-h{ max-width:460px; margin:0 auto 16px; }
+body.sx #evidence > .wrap{ padding-left:20px; padding-right:20px; }
+.sx-bank{ max-width:460px; margin:0 auto; background:#FFF3DD; color:var(--sx-ink); border-radius:16px; padding:16px; box-sizing:border-box; }
+body.sx #evidence .sx-bank .pl-pig.big{ width:min(220px,60vw); }
+body.sx #evidence .pl-pig-svg :is([fill="#F9B4C2"]){ fill:#DCCEF5; }
+body.sx #evidence .pl-pig-svg :is([fill="#F29AAE"]){ fill:#C3AFE9; }
+body.sx #evidence .pl-pig-svg [stroke="#F29AAE"]{ stroke:#C3AFE9; }
+body.sx #evidence .sx-bank .pl-count{ background:none; border:0; margin:0 auto 8px; padding:0; color:var(--sx-ink); }
+.sx-bankrow{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+body.sx #evidence .sx-bankrow .pl-btn{ margin:0; min-height:52px; border-radius:12px; background:var(--sx-gold); color:var(--sx-ink); }
+body.sx #evidence .sx-bankrow .pl-btn.soft{ background:var(--sx-lilac); }
+.sx-bank h3{ font:600 22px/28px var(--serif); margin:24px 0 8px; }
+.sx-ticket{ display:flex; align-items:center; gap:14px; border:1.5px solid #C9B8EA; border-radius:12px; padding:14px 16px; font:600 17px/24px var(--serif); overflow-wrap:anywhere; }
+.sx-ticket i{ font-style:normal; color:#B4811F; font-size:24px; border-right:1px solid #C9B8EA; padding-right:12px; }
+.sx-bank p{ font-size:15px; margin:0; color:var(--sx-ink2); }
+body.sx #evidence .sx-bank .pl-btn.cream{ margin:16px auto 0; }
+body.sx #evidence .pl-prefs{ color:var(--sx-text); }
+@media (prefers-reduced-motion:no-preference){ .sx-deck{ scroll-behavior:smooth; } }
+body.sx #library > .page-head, body.sx #library .page-head, body.sx #rituals > .page-head, body.sx #journal > .page-head, body.sx #evidence > .page-head{ padding-top:0; }
+@media (max-width:760px){ body.sx #library, body.sx #rituals, body.sx #journal, body.sx #evidence{ padding-top:24px; padding-bottom:32px; } body.sx #evidence.pl-on > .wrap{ padding-top:0; } }
+body.sx #rituals #ritualsPrompt{ display:none; }
+body[data-sky="day"].sx :is(#library,#rituals,#journal) .journal-tabs button.active{ color:var(--sx-ink); font-weight:600; }
+body.sx #evidence .sx-bank .pl-btn.cream{ background:#FFF3DD; color:var(--sx-ink); border:1px solid #C9B8EA; box-shadow:none; }
+body.sx #library #myLibraryCreate .lib-create-text{ flex:none; }
+body.sx #rituals #habitsStat{ display:none !important; }
+body.sx #evidence .sx-tag{ max-width:460px; margin:-8px auto 16px; font:400 16px/24px var(--sans); color:var(--sx-text); }
+body.sx #library .sx-tile .sx-more.sx-up .lib-actions{ top:auto; bottom:40px; }

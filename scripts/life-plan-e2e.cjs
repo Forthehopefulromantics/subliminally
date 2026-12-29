@@ -82,7 +82,7 @@ const noHScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= 
     const p = await newPage(browser, { tier: 'ritual', mobile, seed: SEED });
     assert.equal(await view(p), 'today');
     assert.ok(await p.isVisible('.today-links button:has-text("Evidence Bank")'));
-    assert.ok(await p.isVisible('.today-links button:has-text("Life Plan")'));
+    assert.equal(await p.locator('.today-links button:has-text("Life Plan")').count(), 0, 'Life Plan is no longer in the menus');
     await p.click('.today-links button:has-text("Evidence Bank")');
     await p.waitForSelector('#plPig');
     assert.equal(await p.isVisible('#evidenceUpgrade'), false);

@@ -125,22 +125,21 @@ async function loadMyLibrary(options){
     const affs = Array.isArray(s.affirmations) ? s.affirmations : [];
     const titleText = s.title || 'Untitled subliminal';
     const titleVal = (s.title || '').replace(/"/g,'&quot;');
-    return `<div class="profile-item" id="libItem-${s.id}">
-      <div class="profile-item-top">
+    return `<div class="profile-item sx-tile" id="libItem-${s.id}">
+      <div class="sx-record">
         <span class="lib-cover" id="libCover-${s.id}">
+          ${window.sxCoverArt ? sxCoverArt(s.id) : ''}
           <img alt="" id="libCoverImg-${s.id}" style="display:none;">
           <button class="lib-play" id="libPlay-${s.id}" onclick="playFromLibrary('${s.id}')"
             aria-label="Play ${titleVal || 'this subliminal'}" title="Play">
             <span class="lib-play-icon" aria-hidden="true">▶</span>
           </button>
         </span>
-        <div style="flex:1; min-width:0;">
+      </div>
+      <div class="sx-tileinfo">
+        <div>
           <div class="lib-title-view" id="libTitleView-${s.id}">
             <div class="lib-title-text">${titleText.replace(/</g,'&lt;')}</div>
-            <button class="lib-title-edit-btn" onclick="startEditLibraryTitle('${s.id}')" aria-label="Edit title" title="Edit title">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              Edit
-            </button>
           </div>
           <div class="lib-title-row" id="libTitleEdit-${s.id}" style="display:none;">
             <input type="text" class="lib-title-input" id="libTitle-${s.id}" value="${titleVal}" maxlength="60" placeholder="Untitled subliminal">
@@ -151,20 +150,25 @@ async function loadMyLibrary(options){
           </div>
           <div class="save-msg" id="libTitleMsg-${s.id}" style="margin-top:2px;"></div>
           <div class="meta">${mins ? mins+' min · ' : ''}${affs.length} affirmations</div>
-          <div class="lib-now" id="libNow-${s.id}"></div>
+          <div class="lib-now" id="libNow-${s.id}" role="status"></div>
         </div>
-      </div>
-      <div class="lib-actions">
-        <button class="lib-adjust" onclick="openAudioEditor('${s.id}')" aria-label="Adjust the sounds of ${titleVal || 'this subliminal'}">Adjust Sounds</button>
-        <button onclick="pickCoverFor('${s.id}')">Cover</button>
-        <button onclick="loadSavedIntoBuilder('${s.id}')">Open in builder</button>
-        <button onclick="deleteMySubliminal('${s.id}')">Delete</button>
+        <details class="sx-more">
+          <summary aria-label="More options for ${titleVal || 'this subliminal'}">⋯</summary>
+          <div class="lib-actions">
+            <button class="lib-title-edit-btn" onclick="startEditLibraryTitle('${s.id}')">Edit title</button>
+            <button class="lib-adjust" onclick="openAudioEditor('${s.id}')" aria-label="Adjust the sounds of ${titleVal || 'this subliminal'}">Adjust Sounds</button>
+            <button onclick="pickCoverFor('${s.id}')">Cover</button>
+            <button onclick="loadSavedIntoBuilder('${s.id}')">Open in builder</button>
+            <button onclick="deleteMySubliminal('${s.id}')">Delete</button>
+          </div>
+        </details>
       </div>
     </div>`;
   }).join('');
   // After the markup, not during: each one is a signed-link round trip, and the
   // list should be readable before the pictures arrive.
   subs.forEach(s => { coverPathById[s.id] = s.cover_path || null; if (s.cover_path) showCover(s.id, s.cover_path); });
+  if (window.sxFilterLibrary) sxFilterLibrary();
 }
 
 function startEditLibraryTitle(id){
@@ -1988,7 +1992,7 @@ async function showCover(id, path, bust){
   img.onerror = () => { img.style.display = 'none'; if (wrap) wrap.classList.remove('has-art'); };
   const builtin = builtinCover(path);
   if (builtin){
-    applyCoverToImg(img, builtin, '46px');
+    applyCoverToImg(img, builtin, '(min-width:761px) 220px, 42vw');
     img.style.display = 'block';
     if (wrap) wrap.classList.add('has-art');
     return;

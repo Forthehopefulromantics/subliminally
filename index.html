@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/css/builder-celestial.css?v=20260923e" />
 <link rel="stylesheet" href="/css/home.css?v=20261215a" />
 <link rel="stylesheet" href="/css/playful.css?v=20261202a" />
+<link rel="stylesheet" href="/css/sanctuary-ui.css?v=20261228a" />
 
 <!-- Open Graph (Facebook, iMessage, LinkedIn, etc.) -->
 <meta property="og:type" content="website" />
@@ -2884,7 +2885,6 @@
       <button onclick="showJournalPage()">Journal</button>
       <button onclick="showRitualsPage()">Rituals</button>
       <button onclick="showEvidencePage()">Evidence Bank</button>
-      <button onclick="showMandalaPage()">Life Plan</button>
       <button onclick="showLibraryPage()">Subliminals</button>
       <button onclick="showReprogramPage()">The Science</button>
       <button onclick="showProfilePage()">Profile</button>
@@ -3107,7 +3107,7 @@
     <a href="#" class="profile-page-back" onclick="goHome(); return false;">← Back to Subliminally</a>
     <div class="section-head">
       <div class="eyebrow">Subliminals</div>
-      <h2>Ready-made, or made by you</h2>
+      <h2>Subliminals</h2>
       <p>Browse generalized subliminals, or everything you've personally built and saved.</p>
     </div>
     <div class="journal-tabs" style="max-width:340px;">
@@ -3138,22 +3138,23 @@
         <button class="btn btn-primary" onclick="openAuthModal()">Log in or create an account</button>
       </div>
       <div id="myLibraryPanel" style="display:none;">
-        <!-- Starting a new one belongs above what you've already made, and stays
-             there however long the list gets. Hidden by loadMyLibrary() only
+        <!-- The create button sits under the collection. Hidden by loadMyLibrary()
              when the list is empty, where the empty state says the same thing. -->
-        <button type="button" class="lib-create" id="myLibraryCreate" onclick="startNewSubliminal()">
-          <span class="lib-create-plus" aria-hidden="true">＋</span>
-          <span class="lib-create-text">
-            <span class="lib-create-title">Create New Subliminal <span class="lib-create-star" aria-hidden="true">✦</span></span>
-            <span class="lib-create-sub">Build a personalized subliminal from your own affirmations or generate new ones.</span>
-          </span>
-          <span class="lib-create-arrow" aria-hidden="true">→</span>
-        </button>
         <!-- How much room a capped plan gives you, and how much of it is used.
              Left empty on an unlimited plan. Filled in by loadMyLibrary() off the
              rows it already fetched, so it costs no extra query. -->
         <div id="myLibraryPlanLimit"></div>
+        <div id="sxSearchWrap"><input type="search" id="sxSearch" placeholder="Search subliminals" aria-label="Search your subliminals" oninput="sxFilterLibrary()"></div>
+        <p class="library-empty" id="sxNoMatch" role="status" hidden>No subliminal has that name.</p>
         <div class="profile-list" id="myLibraryList"><div class="library-empty">Loading…</div></div>
+        <button type="button" class="lib-create" id="myLibraryCreate" onclick="startNewSubliminal()">
+          <span class="lib-create-plus" aria-hidden="true">＋</span>
+          <span class="lib-create-text">
+            <span class="lib-create-title">Create Subliminal <span class="lib-create-star" aria-hidden="true">✦</span></span>
+            <span class="lib-create-sub">Build a personalized subliminal from your own affirmations or generate new ones.</span>
+          </span>
+          <span class="lib-create-arrow" aria-hidden="true">→</span>
+        </button>
       </div>
     </div>
   </div>
@@ -3612,7 +3613,7 @@
     <a href="#" class="profile-page-back" onclick="goHome(); return false;">← Back to Subliminally</a>
     <div class="section-head">
       <div class="eyebrow">Your journal</div>
-      <h2>Gratitude &amp; manifesting</h2>
+      <h2>Journals</h2>
       <p>Written in present tense, always — for what's already yours, and what's already on its way.</p>
     </div>
     <div class="journal-tabs" style="max-width:400px;">
@@ -3733,7 +3734,7 @@
     <a href="#" class="profile-page-back" onclick="goHome(); return false;">← Back to Subliminally</a>
     <div class="section-head">
       <div class="eyebrow">Your rituals</div>
-      <h2>Morning and night, one day at a time</h2>
+      <h2>Rituals</h2>
       <p>Photograph the page you wrote by hand, check off the habits you kept, and watch the calendar fill in.</p>
     </div>
   </div>
@@ -4169,7 +4170,7 @@
 <script src="js/kaly.js"></script>
 <script src="js/faith.js"></script>
 <script src="js/journey.js?v=20261005a"></script>
-<script src="js/profile.js?v=20261018a"></script>
+<script src="js/profile.js?v=20261228a"></script>
 <script src="js/mix-settings.js?v=20261018b"></script>
 <script src="js/lyrics-list.js?v=20261015a"></script>
 <script src="js/player.js?v=20261015a"></script>
@@ -4178,12 +4179,13 @@
 <script src="js/playful-art.js?v=20261202a"></script>
 <script src="js/evidence-logic.js?v=20261202a"></script>
 <script src="js/mandala-logic.js?v=20261202a"></script>
-<script src="js/evidence.js?v=20261202a"></script>
+<script src="js/evidence.js?v=20261228a"></script>
 <script src="js/mandala.js?v=20261202a"></script>
 <script src="js/mandala-routine.js?v=20261202a"></script>
 <script src="js/habits.js"></script>
 <script src="js/habit-onboarding.js"></script>
 <script src="js/sanctuary.js"></script>
+<script src="js/sanctuary-ui.js?v=20261228a"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>

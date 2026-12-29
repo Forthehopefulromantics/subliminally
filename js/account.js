@@ -1244,7 +1244,6 @@ function renderNavLinks(){
         ['Rituals', 'showRitualsPage()'],
         ['Journal', 'showJournalPage()'],
         ['Evidence', 'showEvidencePage()'],
-        ['Life Plan', 'showMandalaPage()'],
         ['Subliminals', 'showLibraryPage()'],
       ]
     : [
