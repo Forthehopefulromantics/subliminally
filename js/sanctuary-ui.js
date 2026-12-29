@@ -7,13 +7,6 @@
   const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
   document.body.classList.add('sx');
 
-  /* ---------- optional companion (this device only; off by default) ---------- */
-  const PETS = { '':'None', cat:'Black cat', bunny:'Bunny', fox:'Fox', moth:'Moth', deer:'Deer', owl:'Owl' };
-  function companion(){ try { const k = localStorage.getItem('sx_companion') || ''; return PETS[k] ? k : ''; } catch(e){ return ''; } }
-  /* Ritual cards show a companion from the start (the cat) unless the person picks None. */
-  function cardPet(){ try { if (localStorage.getItem('sx_companion') === null) return 'cat'; } catch(e){ return 'cat'; } return companion(); }
-  function petImg(cls){ const k = companion(); return k ? `<img class="${cls}" src="img/sanctuary/${k}.webp" alt="">` : ''; }
-
   /* ---------- album art for a subliminal that has no cover of its own ---------- */
   const SUN = '<circle cx="50" cy="62" r="20" fill="#E9BB77"/><path d="M50 30V18M27 40l-8-9M73 40l8-9M20 60H8M80 60h12" stroke="#E9BB77" stroke-width="3" stroke-linecap="round"/><path d="M0 74q18-12 34-2q18-14 36 0q16-8 30 2v26H0z" fill="#B8CABB"/>';
   const ART = [
@@ -25,7 +18,7 @@
   window.sxCoverArt = function(id){
     let n = 0; for (const c of String(id)) n = (n * 31 + c.charCodeAt(0)) >>> 0;
     const [bg, art] = ART[n % ART.length];
-    return `<svg class="sx-art" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${art}</svg>${petImg('sx-art-pet')}`;
+    return `<svg class="sx-art" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${art}</svg>`;
   };
   window.sxFilterLibrary = function(){
     const q = ($('sxSearch').value || '').trim().toLowerCase();
@@ -63,7 +56,26 @@
     bar.appendChild(b);
   });
   document.body.appendChild(bar);
-  const APP_VIEWS = ['today','library','rituals','journal','evidence','profile','mandala'];
+  /* desktop: the same icons beside the four names in the header */
+  function decorateNav(){
+    document.querySelectorAll('#navLinks button').forEach(b => {
+      if (b.dataset.nav) return;
+      const tab = TABS.find(t => b.getAttribute('onclick').startsWith({ rituals:'showRitualsPage', journal:'showJournalPage', evidence:'showEvidencePage', library:'showLibraryPage' }[t[0]] + '('));
+      if (!tab || typeof currentUser === 'undefined' || !currentUser) return;
+      b.dataset.nav = tab[0];
+      b.innerHTML = ICON(tab[3]) + '<span>' + tab[1] + '</span>';
+    });
+  }
+  new MutationObserver(decorateNav).observe($('navLinks'), { childList:true });
+  decorateNav();
+  /* the missed-ritual question gets its sun or moon */
+  if (typeof window.openReflection === 'function'){
+    const card = () => document.querySelector('#askOverlay .modal-card');
+    const ask = window.openAsk, reflect = window.openReflection;
+    window.openAsk = function(){ card().classList.remove('sf-reflect'); return ask.apply(this, arguments); };
+    window.openReflection = function(){ const r = reflect.apply(this, arguments); card().classList.add('sf-reflect'); return r; };
+  }
+  const APP_VIEWS = ['today','library','rituals','journal','evidence','profile','mandala','build','reprogram'];
   function paintTabs(){
     const view = document.body.getAttribute('data-view');
     document.body.classList.toggle('sx-tabs', typeof currentUser !== 'undefined' && !!currentUser && APP_VIEWS.includes(view));
@@ -93,7 +105,6 @@
   panel.insertBefore(deck, blocks[0]);
   blocks.forEach(b => {
     deck.appendChild(b);
-    b.querySelector('.habit-block-head').after(el('<div class="sx-hero"></div>'));
     const foot = el('<div class="sx-cardfoot"><button type="button" class="sx-cta">Continue ritual</button><button type="button" class="sx-link" aria-pressed="false">Edit list</button></div>');
     b.appendChild(foot);
     const [cont, edit] = foot.children;
@@ -102,10 +113,6 @@
     edit.onclick = () => { const on = b.classList.toggle('sx-editing'); edit.setAttribute('aria-pressed', on); edit.textContent = on ? 'Done editing' : 'Edit list'; decorateDeck(); };
   });
   deck.after(deckbar);
-  const pick = el(`<label class="sx-pick">Companion (optional)<select>${Object.entries(PETS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>`);
-  const select = pick.querySelector('select'); select.value = cardPet();
-  select.onchange = () => { try { localStorage.setItem('sx_companion', select.value); } catch(e){} decorateDeck(); if (document.querySelector('#myLibraryList .sx-tile')) loadMyLibrary(); };
-  deckbar.after(pick);
   deck.addEventListener('scroll', () => {
     const w = blocks[1].offsetLeft - blocks[0].offsetLeft;
     if (!w) return;
@@ -120,10 +127,6 @@
   async function decorateDeck(){
     const day = typeof habitCycleDay === 'function' ? habitCycleDay() : 0;
     blocks.forEach(b => {
-      const hero = b.querySelector('.sx-hero');
-      const k = cardPet(), html = k ? `<img class="sx-pet" src="img/sanctuary/${k}.webp" alt="${PETS[k]}">` : '';
-      hero.hidden = !k;
-      if (hero.dataset.html !== html){ hero.innerHTML = html; hero.dataset.html = html; }
       const head = b.querySelector('.habit-block-head');
       let tag = head.querySelector('.sx-day');
       if (!tag){ tag = el('<div class="sx-day"></div>'); head.querySelector('h3').after(tag); }
@@ -182,3 +185,10 @@
   const openJournal = window.showJournalPage;
   window.showJournalPage = function(tab){ journal.classList.toggle('sx-open', !!tab); const r = openJournal.apply(this, arguments); countEntries(); return r; };
 })();
+
+/* Escape closes the yes/no and reflection dialog, the same way its close button does. */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const ask = document.getElementById('askOverlay');
+  if (ask && ask.getClientRects().length) ask.querySelector('.modal-close')?.click();
+});

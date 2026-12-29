@@ -1,0 +1,190 @@
+/* sanctuary-full.css — the Sanctuary design system on every remaining surface.
+   Loads last. The sky (js/sky.js) and its gradients and clouds are untouched. */
+
+/* ---------- 1. palette: the whole app reads these ---------- */
+html body[data-sky="day"]{
+  --moonlight:#252039; --haze:#514666; --faint:#514666; --candle:#7A4E0C; --lilac:#5B4591;
+  --veil:rgba(255,245,229,.96); --midnight-2:#FFF5E5; --dusk:rgba(37,32,57,.16); --hairline:rgba(37,32,57,.11); --sunk:rgba(37,32,57,.05);
+  --sf-card:#FFF5E5; --sf-field:#FFFDF8; --sf-edge:rgba(91,69,145,.30); --sf-chip:#DCCEF5;
+}
+html body[data-sky="night"]{
+  --moonlight:#FFF3DD; --haze:#C9BCE6; --faint:#C9BCE6; --candle:#E9BB77; --lilac:#DCCEF5;
+  --veil:rgba(36,34,60,.96); --midnight-2:#24223C; --dusk:rgba(220,206,245,.22); --hairline:rgba(220,206,245,.14); --sunk:rgba(255,255,255,.05);
+  --sf-card:#24223C; --sf-field:#34324D; --sf-edge:rgba(220,206,245,.34); --sf-chip:#DCCEF5;
+}
+
+/* ---------- 2. type ---------- */
+html body{ font-weight:400; }
+html body[data-sky] :is(h1,h2,h3,.modal-title,.today-greeting,.day-modal-date,.ob-q){ font-family:var(--serif); font-weight:600; }
+html body[data-sky] :is(.eyebrow,.today-card-label,.ask-label){ color:var(--haze); }
+
+/* ---------- 3. buttons: candle gold, ink text ---------- */
+html body[data-sky] :is(.btn-primary,.mini-btn.candlebtn,.candlebtn,.nav-cta,.ob-cta,.pl-btn:not(.soft):not(.cream):not(.ghost)),
+html body[data-sky="day"] :is(.btn-primary,.mini-btn.candlebtn){
+  background:#E9BB77; color:#252039; font-weight:600; border-color:transparent; }
+html body[data-sky] :is(.btn-primary,.ob-cta,.pl-btn){ min-height:52px; justify-content:center; }
+html body[data-sky] :is(.btn-primary,.btn-ghost){ border-radius:16px; }
+html body[data-sky] .btn-ghost{ color:var(--moonlight); border:1.5px solid var(--sf-edge); }
+html body[data-sky] :is(button,a,input,select,textarea,summary):focus-visible{ outline:3px solid #8E6FD1; outline-offset:2px; }
+
+/* ---------- 4. fields and cards ---------- */
+html body[data-sky] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(.habit-name),textarea,select){
+  background-color:var(--sf-field); color:var(--moonlight); border:1.5px solid var(--sf-edge); border-radius:12px; }
+html body[data-sky] :is(input,textarea)::placeholder{ color:var(--haze); opacity:.85; }
+html body[data-sky] :is(.today-card,.library-card,.journal-locked,.profile-field-card,.library-embed-wrap,.price-card,.quote-card,.flow-card,.voice-clone-card,.science-stat,.arch-card,.trust-item,.md-editor,.locked-preview>div){
+  background:var(--sf-card) !important; border:1px solid var(--sf-edge); border-radius:20px; backdrop-filter:none; -webkit-backdrop-filter:none; }
+
+/* ---------- 5. dialogs, sheets, menus: solid and opaque ---------- */
+html body[data-sky] :is(.modal-overlay,.day-modal-overlay,.pl-scrim){ background:rgba(14,12,32,.62); }
+html body[data-sky] :is(.modal-card,.day-modal,.pl-sheet,.icon-pop,.cover-pop){
+  background:var(--sf-card); color:var(--moonlight); border:1px solid var(--sf-edge); }
+html body[data-sky] :is(.modal-card,.day-modal){ border-radius:24px; max-height:calc(100dvh - 32px); overflow-y:auto; overscroll-behavior:contain; }
+html body[data-sky] .modal-close{ min-width:44px; min-height:44px; color:var(--moonlight); }
+html body[data-sky] .modal-title{ padding:0 28px; text-align:center; }
+html body[data-sky] .modal-sub{ color:var(--haze); }
+
+/* missed-ritual reflection and the other yes/no questions */
+html body[data-sky] #askOverlay .modal-card{ padding:24px 20px; max-width:440px; }
+html body[data-sky] #askOverlay .modal-card.sf-reflect::before{ content:''; display:block; width:96px; height:56px; margin:0 auto 6px; background:center/contain no-repeat url(/img/sanctuary/ritual-day.svg); }
+html body[data-sky="night"] #askOverlay .modal-card.sf-reflect::before{ background-image:url(/img/sanctuary/ritual-night.svg); }
+html body[data-sky] #askOverlay .ask-text{ color:var(--moonlight); }
+html body[data-sky] #askOverlay .ask-did{ width:100%; min-height:52px; border-radius:16px; background:none; border:1.5px solid var(--sf-edge); color:var(--moonlight); }
+html body[data-sky] :is(.ask-chip,.pl-day){ min-height:44px; background:none; border:1.5px solid var(--sf-edge); color:var(--moonlight); border-radius:999px; }
+html body[data-sky] :is(.ask-chip,.pl-day)[aria-pressed="true"]{ background:var(--sf-chip); border-color:var(--sf-chip); color:#252039; font-weight:600; }
+html body[data-sky] .ask-chip[aria-pressed="true"]::before{ content:'\2713\00a0'; }
+html body[data-sky] #askOverlay .ask-row .btn{ flex:1; }
+html body[data-sky] .ask-skip{ min-height:44px; color:var(--moonlight); }
+
+/* player sheets and the sound editor follow the sky too */
+html body[data-sky] .player-sheet .ps-panel, html body[data-sky] .player-sheet.audio-editor .ae-panel{ background:var(--sf-card); color:var(--moonlight); border-color:var(--sf-edge); }
+html body[data-sky] .player-sheet :is(h3,h4,b,label){ color:var(--moonlight); }
+html body[data-sky] .player-sheet :is(small,p,.ae-head-copy small,.ps-track-copy small){ color:var(--haze); }
+html body[data-sky="day"] .player-sheet :is(.ps-option,.ps-track,.ps-chip,.ps-close,.ae-chip,.ae-freq,.ae-ghost,.freq-card3,.ae-body button,.ae-foot button:not(.ae-save)){ color:#252039; background-color:#FFFDF8; border-color:rgba(91,69,145,.28); }
+html body[data-sky="day"] .player-sheet :is(.ps-option.sel,.ps-chip.sel,.ae-chip.sel,.ae-body button.sel,.ae-body [aria-pressed="true"]){ background-color:#DCCEF5; border-color:#5B4591; color:#252039; }
+html body[data-sky="day"] .player-sheet :is(.ae-body button span,.ae-body button em,.ae-body button i){ color:#514666; }
+html body[data-sky="day"] .player-sheet .ae-foot{ background:#FFF5E5; }
+html body[data-sky] .ps-close{ width:44px; height:44px; }
+
+/* ---------- 6. desktop navigation ---------- */
+.nav-links button svg{ display:none; }
+@media (min-width:761px) and (max-width:999px){
+  nav{ padding-left:16px; padding-right:16px; gap:10px; }
+  .nav-links{ gap:14px; }
+}
+.brand, #authArea{ white-space:nowrap; }
+@media (min-width:1000px){
+  .nav-links button{ display:inline-flex; align-items:center; gap:8px; font-size:14px; min-height:40px; }
+  .nav-links button svg{ display:block; width:20px; height:20px; }
+}
+@media (min-width:761px){
+  body[data-view="rituals"] .nav-links [data-nav="rituals"], body[data-view="journal"] .nav-links [data-nav="journal"],
+  body[data-view="evidence"] .nav-links [data-nav="evidence"], body[data-view="library"] .nav-links [data-nav="library"]{ color:var(--candle); font-weight:600; }
+}
+
+/* ---------- 7. home: my sanctuary ---------- */
+html body[data-sky] .today-wrap{ padding-top:96px; max-width:520px; }
+@media (max-width:760px){ html body[data-sky] .today-wrap{ padding:20px 20px 32px; } }
+html body[data-sky] .week-strip{ margin:0 0 20px; }
+html body[data-sky] .today-head{ margin-bottom:20px; }
+html body[data-sky] .today-greeting{ font-size:30px; line-height:36px; }
+html body[data-sky] .today-date{ font-size:14px; }
+html body[data-sky] .today-card{ padding:20px; margin-bottom:16px; }
+html body[data-sky] .today-card-label{ font-size:11px; }
+html body[data-sky] .today-card h3{ font-weight:600; }
+html body[data-sky="day"] .week-day.is-today .wd-letter{ color:#7A4E0C; font-weight:700; }
+html body[data-sky="day"] .week-day.is-today .wd-dot{ border-color:#B4811F; border-width:2px; }
+html body[data-sky="day"] .week-day.is-done .wd-dot{ background:#5B4591; }
+.sf-sanctum{ display:flex; align-items:flex-end; gap:12px; }
+.sf-sanctum p{ flex:1; font-size:15px !important; color:var(--moonlight) !important; }
+.sf-sanctum img{ width:96px; height:72px; flex:none; }
+.sf-side{ display:contents; }
+@media (min-width:960px){
+  html body[data-sky] .today-wrap{ max-width:1000px; }
+  .today-wrap{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); column-gap:20px; align-content:start; }
+  .today-wrap > *{ grid-column:1/-1; }
+  .today-wrap > .week-strip{ max-width:440px; width:100%; justify-self:center; }
+  .today-wrap > .today-head{ text-align:center; }
+  .today-wrap > #todayJourneyCard{ grid-column:1; grid-row:span 4; align-self:start; }
+  .today-wrap > #todaySessionCard, .today-wrap > #todayRitualCard, .today-wrap > #todayPageCard, .today-wrap > .sf-sanctum{ grid-column:2; align-self:start; }
+}
+
+/* ---------- 8. journals ---------- */
+html body[data-sky] .journal-prompt{ color:var(--moonlight); font-size:15px; line-height:1.55; }
+html body[data-sky] .journal-tabs button.active{ background:var(--sf-chip); color:#252039; }
+html body[data-sky] .journal-tabs button{ min-height:44px; color:var(--moonlight); }
+html body[data-sky] .journal-tabs button.active{ color:#252039; }
+html body[data-sky] .journal-add input{ min-height:52px; font-size:16px; min-width:0; }
+html body[data-sky] .journal-add button{ min-height:52px; min-width:52px; border-radius:999px; }
+html body[data-sky] .journal-entry{ background:var(--sf-card); border:1px solid var(--sf-edge); border-radius:16px; padding:18px; overflow-wrap:anywhere; }
+html body[data-sky] .journal-entry p{ font-size:18px; line-height:1.45; }
+html body[data-sky] .journal-entry .date{ font-size:13px; }
+html body[data-sky] .journal-entry :is(.journal-entry-delete,.journal-entry-move){ width:44px; height:44px; border-radius:50%; }
+html body[data-sky] .journal-philosophy{ background:var(--sf-card); border-color:var(--sf-edge); }
+body.sx #journal.sx-open #journalPanel::after{ content:''; display:block; width:110px; height:84px; margin:24px 0 0 auto; background:center/contain no-repeat url(/img/sanctuary/letter.svg); }
+
+/* ---------- 9. builder, evidence, profile, plan, science ---------- */
+html body[data-sky] .flow-card{ border-radius:24px; }
+html body[data-sky] :is(.freq-card3,.method-card,.voice-card,.length-chip,.ambience-card,.amb-card){ border-color:var(--sf-edge); }
+html body[data-sky="day"] .freq-card3.sel{ background:#DCCEF5; border-color:#5B4591; }
+html body[data-sky="day"] :is(.freq-card3 .word,.flow-sub,.flow-tagline){ color:#5B4591; }
+html body[data-sky] .pl-title{ font-family:var(--serif); font-weight:600; }
+html body[data-sky] .profile-page-back{ min-height:44px; display:inline-flex; align-items:center; color:var(--moonlight); }
+
+/* ---------- 10. onboarding and habit setup follow the sky ---------- */
+html body[data-sky="day"] .ob-shell{ background:linear-gradient(170deg,#DCE5F5 0%,#EAF0FA 50%,#FFF3DD 100%); color:#252039; }
+html body[data-sky="day"] .ob-shell :is(.ob-back,.ob-shell .length-chip,.ob-chips .length-chip,.hsd-choice,.ho-choice,.ob-choice,input){ background:#FFF5E5; color:#252039; border-color:rgba(91,69,145,.28); }
+html body[data-sky="day"] .ob-shell .ob-chips .length-chip.sel{ background:#DCCEF5; border-color:#5B4591; }
+html body[data-sky="day"] .ob-shell .ob-progress{ background:rgba(37,32,57,.14); }
+html body[data-sky="day"] .ob-shell .ob-sky .ob-star{ display:none; }
+
+@media (prefers-reduced-motion:reduce){ .modal-card,.pl-sheet,.ps-panel{ animation:none !important; transition:none !important; } }
+
+/* ---------- 11. fixes from the screen audit ---------- */
+/* onboarding and habit setup in daylight */
+html body[data-sky="day"] .ob-shell :is(.ob-chip,.hsd-bubble,.ho-card,.ho-facts,.ho-rhythm-row,.ho-tune-row,.ob-next,.ob-teach,.ob-help,.ho-own-remove,.ho-times button){
+  background:#FFF5E5; color:#252039; border:1px solid rgba(91,69,145,.28); box-shadow:none; }
+html body[data-sky="day"] .ob-shell :is(.ob-chip.sel,.ob-chip[aria-pressed="true"],.ho-card.sel,.ho-card[aria-pressed="true"],.ho-times button.sel,.ho-times button[aria-pressed="true"]){ background:#DCCEF5; border-color:#5B4591; }
+html body[data-sky="day"] .ob-shell :is(.ob-next p,.ob-next b,.ho-card-note,.ob-teach p,.ob-step,.ob-skip,.ob-foot button:not(.ob-cta)){ color:#514666; }
+html body[data-sky="day"] .ob-shell :is(.ho-headline,.ho-day,.ho-add-own,.ho-fact-key,.ho-count){ color:#7A4E0C; }
+html body[data-sky="day"] .ob-shell .ho-add-own{ background:#FFF5E5; border-color:#B4811F; }
+/* older builds wrote a light-on-dark card for each banked moment */
+html body[data-sky] .pl-page .ev-card{ background:transparent; }
+/* habit picture picker: it had no styles at all, so it spilled down the page */
+html body[data-sky] .icon-pop{ position:fixed; z-index:650; left:12px; right:12px; bottom:calc(84px + env(safe-area-inset-bottom,0px)); max-width:420px; margin:0 auto;
+  max-height:50vh; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:6px; padding:12px; border-radius:20px; box-shadow:0 16px 40px rgba(14,12,32,.4); }
+.icon-pop button{ min-height:44px; border:0; border-radius:10px; background:var(--sunk); font-size:20px; cursor:pointer; }
+/* daytime coral becomes ink, plum and candle gold */
+html body[data-sky="day"] #flow-section{ --candle:#7A4E0C; --moonlight:#252039; --bc-pill:#EFE8FB; --bc-pill-ink:#252039; --bc-pill-on:#5B4591; --bc-check-line:#C9B8EA; --bc-accent:#5B4591; --bc-sel-line:#8E7CC0; --bc-cta:#E9BB77; --bc-cta-ink:#252039; }
+html body[data-sky="day"] #flow-section input[type="range"]{ accent-color:#5B4591 !important; }
+html body[data-sky="day"] :is(.nb-stop,.nb-mix,.sess-card.sel .sess-name,.sess-play,.jq-edit,.cover-opt.is-selected .cover-opt-name){ color:#5B4591; border-color:#8E7CC0 !important; }
+html body[data-sky="day"] :is(.sess-card.sel .sess-art,.cover-opt.is-selected .cover-opt-art){ border-color:#5B4591; box-shadow:none; }
+html body[data-sky="day"] :is(.nb-pulse,.cover-opt-check){ background:#5B4591; }
+html body[data-sky="day"] .freq-card3 .word{ color:#5B4591; }
+html body[data-sky="day"] ::selection{ background:#E9BB77; color:#252039; }
+/* player: the Adjust Sounds row was invisible on the day sky */
+html body[data-sky="day"] .ip-adjust{ background:#FFF5E5; border-color:rgba(91,69,145,.3); }
+html body[data-sky="day"] .ip-adjust span{ color:#252039; }
+html body[data-sky="day"] .ip-adjust small{ color:#514666; }
+html body[data-sky="day"] .ip-adjust svg{ color:#5B4591; background:#DCCEF5; }
+html body[data-sky] #askOverlay .modal-card{ padding-top:18px; padding-bottom:14px; }
+html body[data-sky="day"] .ob-shell .ho-facts :is(li,li span,li b){ color:#252039; }
+html body[data-sky="day"] .ob-shell .ho-facts .ho-fact-key{ color:#7A4E0C; }
+html body[data-sky="day"] .ob-shell .hsd-bubble::after{ background:#FFF5E5; border-top-color:#FFF5E5; }
+html body[data-sky="day"] .ob-shell :is(p,small,.ob-count,.ob-note,.ho-count){ color:#514666; }
+html body[data-sky] .pl-page .pl-row :is(h4,p,.proves){ color:#3B2457; }
+html body[data-sky] .pl-page .pl-row .m{ color:#6B5A80; }
+/* a saved session with no cover of its own */
+html body[data-sky] .sess-art:not(:has(img)){ background:center/cover no-repeat url(/img/sanctuary/cover.svg); }
+/* short phones: the transport scrolls with the panel instead of sitting on top of it */
+@media (max-height:700px){ html body .immersive-player .ip-controls{ position:static; background:none; -webkit-mask-image:none; mask-image:none; } }
+html body[data-sky="day"] #flow-section{ --bc-kicker:#5B4591; }
+html body[data-sky="day"] #flow-section .section-head .flow-tagline{ color:#5B4591; }
+html body[data-sky] .upgrade-modal > .modal-close{ position:absolute; top:10px; right:10px; z-index:2; }
+html body[data-sky="day"] .cover-pop-back .cover-pop{ background:var(--sf-card); color:#252039; }
+/* blank ritual lines sit on the cream card in both skies */
+html body[data-sky] #rituals .sx-deck input.habit-blank-input{ background:#FFFDF8; color:#252039; border:1px solid rgba(37,32,57,.22); min-height:44px; padding:8px 12px; }
+html body[data-sky] #rituals .sx-deck input.habit-blank-input::placeholder{ color:#6B6386; }
+/* cover chooser in daylight */
+html body[data-sky="day"] .cover-pop{ background:#FFF5E5!important; color:#252039!important; border-color:rgba(37,32,57,.18)!important; }
+html body[data-sky="day"] .cover-pop button{ background:#FFFDF8!important; color:#252039!important; border-color:rgba(37,32,57,.2)!important; }
+html body[data-sky="day"] .cover-pop .cover-opt{ background:none!important; }

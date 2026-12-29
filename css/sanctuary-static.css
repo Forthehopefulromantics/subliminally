@@ -1,0 +1,12 @@
+/* privacy, terms and password reset: the same palette, day and night */
+body{ font-weight:400; }
+h1,h2{ font-weight:600 !important; }
+html[data-sky="night"]{ --midnight:#17182D; --midnight-2:#24223C; --veil:#24223C; --moonlight:#FFF3DD; --haze:#C9BCE6; --candle:#E9BB77; --lilac:#DCCEF5; --dusk:rgba(220,206,245,.24); }
+html[data-sky="day"]{ --midnight:#DCE5F5; --midnight-2:#FFF5E5; --veil:#FFF5E5; --moonlight:#252039; --haze:#514666; --candle:#7A4E0C; --lilac:#5B4591; --dusk:rgba(37,32,57,.18); }
+html[data-sky] body::before{ background:var(--midnight); }
+html[data-sky="day"] body::after{ display:none; }
+html[data-sky="day"] input{ background:#FFFDF8 !important; color:#252039 !important; }
+html[data-sky="day"] :is(button.btn,button[type="submit"],#resetBtn){ background:#E9BB77 !important; color:#252039 !important; }
+html[data-sky="day"] .toc{ background:#FFF5E5; }
+html[data-sky="day"] button{ background:#E9BB77 !important; color:#252039 !important; }
+html[data-sky="day"] .pw-toggle{ background:none !important; }
