@@ -475,6 +475,8 @@
   .affirmation-choice-card h3{ font-family:var(--serif); font-size:16px; color:var(--moonlight); margin:0; }
   .affirmation-choice-card p{ font-size:12.5px; color:var(--haze); margin:0; line-height:1.4; }
 
+  .usage-row{ display:grid; grid-template-columns:1fr auto; gap:4px 10px; margin-top:10px; font-size:13px; }
+  .usage-row progress{ grid-column:1 / -1; width:100%; height:6px; accent-color:#dcb97a; }
   .affirmation-mode-section{ display:none; }
   .affirmation-mode-section.active{ display:block; }
 
@@ -3398,6 +3400,7 @@
           <div class="voice-limit-note" id="voiceLimitNote" role="status" hidden></div>
           <button type="button" class="mini-btn ghostbtn" id="voiceLimitFix" hidden onclick="showStep(3)">Review my affirmations</button>
           <div class="save-msg" id="voicePickerMsg"></div>
+          <div class="eft-guide-panel" id="usagePanel" hidden></div>
         </div>
         <div class="flow-nav"><button class="flow-back" onclick="prevStep()">← Back</button><button class="mini-btn candlebtn" id="toStep5" disabled onclick="nextStep()">Continue</button></div>
       </div>
@@ -4164,7 +4167,7 @@
      library's names and categories to draw the picker. -->
 <script src="js/voice-echo.js?v=20261018a"></script>
 <script src="js/ambience.js"></script>
-<script src="js/builder.js?v=20261231b"></script>
+<script src="js/builder.js?v=20261231c"></script>
 <script src="js/meta-pixel.js?v=20261224c"></script>
 <script src="js/billing.js?v=20261224e"></script>
 <script src="js/entitlements.js"></script>

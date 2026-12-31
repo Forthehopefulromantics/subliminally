@@ -164,6 +164,7 @@ function showStep(n){
      side effect of picking something. */
   if (n === 4){
     paintVoiceLimitNote();
+    paintUsagePanel();
     /* Draw what is chosen before anything is awaited, so coming back to this
        screen never shows three blank cards for a beat. */
     paintVoiceCards();
@@ -2178,6 +2179,10 @@ function speakWithDeviceVoice(line){
    This is the one place those codes become something a person can read, and every
    one of them ends the same way — the session still plays, in this device's voice. */
 const TTS_MESSAGES = {
+  allowance_serenity: 'You\'ve used this week\'s 5 Serenity readings. Record it in your own voice, or play what you\'ve saved.',
+  allowance_clone:    'You\'ve used this week\'s 5 cloned-voice readings. Record it in your own voice, or play what you\'ve saved.',
+  allowance_story:    'You\'ve used this month\'s 4 stories. Record this one in your own voice, or play what you\'ve saved.',
+  allowance_characters: 'There aren\'t enough AI characters left this month for this. Record it in your own voice, or play what you\'ve saved.',
   not_signed_in:    'Sign in to use Serenity — this device reads it for now.',
   upgrade_required: 'Serenity comes with Ritual — using this device\'s voice for now.',
   not_configured:   'Serenity isn\'t switched on yet — using this device\'s voice.',
@@ -2206,6 +2211,10 @@ function ttsErrorText(e){
    not another ElevenLabs voice. The person is told, and Play tries again. */
 const CLONE_RETRY = ' Nothing was played in another voice — tap Play to try again.';
 const CLONE_TTS_MESSAGES = {
+  allowance_serenity: 'You\'ve used this week\'s 5 Serenity readings. Record it in your own voice, or play what you\'ve saved.',
+  allowance_clone:    'You\'ve used this week\'s 5 cloned-voice readings. Record it in your own voice, or play what you\'ve saved.',
+  allowance_story:    'You\'ve used this month\'s 4 stories. Record this one in your own voice, or play what you\'ve saved.',
+  allowance_characters: 'There aren\'t enough AI characters left this month for this. Record it in your own voice, or play what you\'ve saved.',
   not_signed_in:    'Sign in to hear this in your cloned voice.',
   upgrade_required: 'Your cloned voice comes with Ritual.',
   no_cloned_voice:  'Your voice hasn\'t been created yet — give it a minute of your voice and it will be ready.',
@@ -2298,7 +2307,11 @@ async function ttsRequest(lines, voiceKey, speed, opts){
       // The pace is part of the reading, not just the gap after it, so it is part
       // of what identifies a clip. `repair` asks for the lines to be made again
       // because the stored copy would not play.
-      body: JSON.stringify({ voiceKey, speed, lines, repair: !!(opts && opts.repair) }),
+      body: JSON.stringify({
+        voiceKey, speed, lines, repair: !!(opts && opts.repair),
+        kind: state.visualizationMode ? 'story' : undefined,
+        generationKey: (opts && opts.generationKey) || undefined,
+      }),
       signal: abort ? abort.signal : undefined,
     });
   } catch (e){
@@ -2330,6 +2343,17 @@ async function synthesizeLine(text, voiceKey){
   return promise;
 }
 
+/* Names one whole list, so its batches and retries count as one generation. */
+function ttsListKey(voiceKey, speed, lines){
+  const s = [voiceKey, speed, ...(lines || []).map(ttsLineText)].join('\u0001');
+  let a = 2166136261, b = 5381;
+  for (let i = 0; i < s.length; i++){
+    a = Math.imul(a ^ s.charCodeAt(i), 16777619);
+    b = Math.imul(b, 33) ^ s.charCodeAt(i);
+  }
+  return `${(a >>> 0).toString(16)}-${(b >>> 0).toString(16)}-${s.length}`;
+}
+
 /* Every line of a sequence, in as few requests as possible. Lines already in hand
    are not asked for again, and the request is skipped entirely when there is
    nothing new — which is what makes pressing Generate twice cost nothing.
@@ -2347,6 +2371,7 @@ async function fetchSequenceAudio(lines, voiceKey, opts){
   });
   if (!wanted.length) return { ok: true, code: null };
   let failure = null;
+  const generationKey = ttsListKey(voiceKey, speed, lines);
   for (let i = 0; i < wanted.length && !failure; i += TTS_LINES_PER_REQUEST){
     let pending = wanted.slice(i, i + TTS_LINES_PER_REQUEST);
     let lastCode = null;
@@ -2355,7 +2380,7 @@ async function fetchSequenceAudio(lines, voiceKey, opts){
       let out;
       try {
         // Only the first request of a repair repairs; a retry of it must not forget again.
-        out = await ttsRequest(pending, voiceKey, speed, { repair: o.repair && attempt === 0 });
+        out = await ttsRequest(pending, voiceKey, speed, { repair: o.repair && attempt === 0, generationKey });
       } catch (e){
         lastCode = (e && e.message) || 'generation_failed';
         if (!ttsCodeRetryable(lastCode)) failure = lastCode;
@@ -2576,6 +2601,10 @@ let studioStatus = { state: 'idle', code: null };
 /* ---- what the person is told ---- */
 const STUDIO_RETRY = ' Nothing was played in another voice — tap Play to try again.';
 const SERENITY_TTS_MESSAGES = {
+  allowance_serenity: 'You\'ve used this week\'s 5 Serenity readings. Record it in your own voice, or play what you\'ve saved.',
+  allowance_clone:    'You\'ve used this week\'s 5 cloned-voice readings. Record it in your own voice, or play what you\'ve saved.',
+  allowance_story:    'You\'ve used this month\'s 4 stories. Record this one in your own voice, or play what you\'ve saved.',
+  allowance_characters: 'There aren\'t enough AI characters left this month for this. Record it in your own voice, or play what you\'ve saved.',
   not_signed_in:    'Sign in to hear Serenity read this.',
   upgrade_required: 'Serenity comes with Ritual. Upgrade to hear it, or switch this subliminal to Record Your Own Voice.',
   nothing_to_say:   'There are no affirmations to read yet — go back and add at least one.',
@@ -2605,7 +2634,7 @@ function studioVoiceErrorText(code){
 }
 /* Retry Audio is for failures a second try can fix. Not for "sign in", "upgrade",
    "no affirmations", a list that is too long, or a voice that does not exist. */
-const STUDIO_NOT_RECOVERABLE = new Set(['not_signed_in', 'upgrade_required', 'no_cloned_voice', 'nothing_to_say', 'too_long', 'story_too_long', 'too_many_lines', 'too_many_lines_for_ai_voice', 'invalid_voice', 'not_configured']);
+const STUDIO_NOT_RECOVERABLE = new Set(['not_signed_in', 'upgrade_required', 'no_cloned_voice', 'nothing_to_say', 'too_long', 'story_too_long', 'allowance_serenity', 'allowance_clone', 'allowance_story', 'allowance_characters', 'too_many_lines', 'too_many_lines_for_ai_voice', 'invalid_voice', 'not_configured']);
 const STUDIO_STATUS_TEXT = { generating: 'Generating Voice…', saving: 'Saving Audio…', ready: 'Ready to Play', failed: 'Failed' };
 
 /* The four states, and the only thing that draws them. 'saving' is the stage after
@@ -3730,6 +3759,36 @@ function voiceLimitProblem(){
   if (state.eftMode || state.visualizationMode) return '';
   return AffirmationKit.overLimitMessage(nonEmptyAffirmationCount(), state.selectedVoice || selectedVoiceFromState());
 }
+/* What is left this week and month, shown on the voice step before anything
+   is generated. Hidden for free accounts and until metering is switched on. */
+async function paintUsagePanel(){
+  const box = document.getElementById('usagePanel');
+  if (!box) return;
+  box.hidden = true;
+  try {
+    const token = sb && (await sb.auth.getSession()).data.session?.access_token;
+    if (!token) return;
+    const res = await fetch(`${API_BASE}/api/tts?usage=1`, { headers: { Authorization: `Bearer ${token}` } });
+    const u = res.ok && (await res.json()).usage;
+    if (!u) return;
+    const day = iso => new Date(iso).toLocaleDateString(undefined, { month:'short', day:'numeric' });
+    const row = (label, left, max) =>
+      `<div class="usage-row"><span>${label}</span><b>${left.toLocaleString('en-US')} of ${max.toLocaleString('en-US')} left</b><progress max="${max}" value="${left}" aria-label="${label}"></progress></div>`;
+    const need = (state.affirmations || []).map(ttsLineText).join('').length;
+    const kindLeft = state.visualizationMode ? u.story_left : Math.max(u.serenity_left, u.clone_left);
+    const low = kindLeft < 1 || need > u.characters_left
+      ? '<p class="save-msg err">You may not have enough left for a new AI reading. Record it in your own voice, or keep listening to what you have saved.</p>'
+      : (kindLeft === 1 || u.characters_left < 10000 ? '<p class="save-msg">You are close to your limit.</p>' : '');
+    box.innerHTML = '<h4>Your AI voice allowance</h4>'
+      + row('Serenity this week', u.serenity_left, 5)
+      + row('Your cloned voice this week', u.clone_left, 5)
+      + row('Stories this month', u.story_left, 4)
+      + row('Characters this month', u.characters_left, 50000)
+      + `<p class="quiz-help">Weekly counts refresh ${day(u.week_resets_at)}; monthly ones ${day(u.month_resets_at)}.</p>${low}`;
+    box.hidden = false;
+  } catch(e){}
+}
+
 function paintVoiceLimitNote(){
   const note = document.getElementById('voiceLimitNote');
   if (!note) return;

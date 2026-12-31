@@ -7,6 +7,7 @@
     "test:rituals": "node scripts/ritual-state-test.js",
     "test:faith": "node scripts/faith-language-test.js",
     "test:narration": "node scripts/long-narration-test.mjs",
+    "test:ai-usage-db": "bash scripts/ai-usage-db-test.sh",
     "test:checkout": "node scripts/checkout-session-test.mjs",
     "test:claim-checkout": "node scripts/claim-checkout-test.mjs",
     "test:voice": "node scripts/voice-studio-test.mjs",

@@ -37,11 +37,12 @@ import {
 import {
   MAX_CHARS_PER_LINE, MAX_LINES_PER_REQUEST, findCachedClips, forgetClip, hashesFor, normalizeLine,
   rateLimitFor, recordGenerations, rememberClip, signClipUrl, storagePathFor, touchClips, uploadClip,
-  readClip,
+  readClip, sha256Hex,
 } from '../lib/tts-store.js';
 import {
   MAX_STORY_CHARS, MAX_STORY_WORDS, joinMp3, splitNarration, wordCount,
 } from '../lib/long-narration.js';
+import { reserveUsage, settleUsage, usageSummary } from '../lib/ai-usage.js';
 import { maybeAlertAdmin, recordFailure } from '../lib/tts-diagnostics.js';
 import reportHandler from '../lib/tts-report.js';
 
@@ -138,7 +139,8 @@ export default async function handler(req, res) {
   if (isReportRequest(req)) return reportHandler(req, res);
   const startedAt = Date.now();
   if (applyCors(req, res)) return;
-  if (req.method !== 'POST') { res.status(405).json({ error: 'method_not_allowed' }); return; }
+  const wantsUsage = req.method === 'GET' && /[?&]usage=1\b/.test(req.url || '');
+  if (req.method !== 'POST' && !wantsUsage) { res.status(405).json({ error: 'method_not_allowed' }); return; }
 
   if (!isConfigured()) {
     res.status(503).json({ error: 'not_configured', detail: 'No voice provider is set up yet.' });
@@ -165,6 +167,12 @@ export default async function handler(req, res) {
   const tier = await tierForUser(user.id);
   if (!hasPremiumAccess(tier)) {
     res.status(403).json({ error: 'upgrade_required', detail: 'Studio voices come with Ritual.' });
+    return;
+  }
+
+  if (wantsUsage) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({ usage: await usageSummary(user.id) });
     return;
   }
 
@@ -230,9 +238,47 @@ export default async function handler(req, res) {
     }
   }
 
+  /* The subscriber allowance is taken before anything is generated, and only
+     for what is not already stored. */
+  let reservation = null;
+  if (misses.length) {
+    const story = body.kind === 'story' || misses.some((c) => c.text.length > MAX_CHARS_PER_LINE);
+    let characters = 0;
+    for (const c of misses) {
+      if (c.text.length <= MAX_CHARS_PER_LINE) { characters += c.text.length; continue; }
+      const segments = splitNarration(c.text).map((text) => ({
+        length: text.length, ...hashesFor({ text, providerVoiceId: voice.providerVoiceId, speed, modelId: MODEL_ID }),
+      }));
+      const kept = await findCachedClips(user.id, segments.map((s) => s.clipKey));
+      characters += segments.filter((s) => !kept.has(s.clipKey)).reduce((n, s) => n + s.length, 0);
+    }
+    if (characters) {
+      // A story is identified by its own words; a list arrives in batches that
+      // share the browser's key for the whole list.
+      const listKey = !story && typeof body.generationKey === 'string' && body.generationKey.slice(0, 64);
+      reservation = await reserveUsage({
+        userId: user.id,
+        kind: story ? 'story' : (singleLine ? 'preview' : (voice.isClone ? 'clone' : 'serenity')),
+        key: listKey || sha256Hex([voice.providerVoiceId, speed, ...wanted.map((c) => c.clipKey)].join('|')),
+        lines: misses.length,
+        characters,
+        modelId: MODEL_ID,
+      });
+      if (reservation.error) {
+        // What is already stored still plays; only the new audio is refused.
+        if (!cached.size) {
+          res.status(reservation.error === 'allowance_unavailable' ? 503 : 429)
+            .json({ error: reservation.error, usage: reservation.usage || null });
+          return;
+        }
+      }
+    }
+  }
+  const refused = (reservation && reservation.error) || null;
+
   const ledger = [];
   const failures = [];
-  let fatal = null;
+  let fatal = refused;
   const deadlineAt = startedAt + BUDGET_MS;
 
   /* Make one clip: generate, check it is audio, store it, index it. The clip only
@@ -337,6 +383,8 @@ export default async function handler(req, res) {
     catch (err) { failClip(clip, err, err && err.code === 'upload_failed' ? 'upload' : 'generate'); }
   }
 
+  const spent = () => ledger.reduce((n, r) => n + (r.cacheHit ? 0 : r.characterCount), 0);
+  await settleUsage(reservation && reservation.id, spent(), failures.length > 0);
   const ledgerWritten = ledger.length;
   await Promise.all([
     recordGenerations(ledger),

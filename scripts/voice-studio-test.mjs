@@ -93,6 +93,9 @@ globalThis.fetch = async (url, opts) => {
     if (token !== 'good-token') return reply({}, { status: 401 });
     return reply({ id: 'user-abc', email: 'kyla@example.com' });
   }
+  /* the allowance functions: not installed unless a check sets an answer */
+  if (u.includes('/rest/v1/rpc/')) return allowanceReply ? reply(allowanceReply) : reply({}, { status: 404 });
+  if (u.includes('/rest/v1/ai_usage')) return reply('');
   /* which plan */
   if (u.includes('/rest/v1/subscribers')) return reply(db.tier ? [db.tier] : []);
   /* the voice of their own */
@@ -223,6 +226,7 @@ globalThis.fetch = async (url, opts) => {
   throw new Error('unexpected call: ' + method + ' ' + u);
 };
 
+let allowanceReply = null;
 const { default: tts } = await import(new URL('../api/tts.js', import.meta.url).href);
 const { default: voiceClone } = await import(new URL('../api/voice-clone.js', import.meta.url).href);
 const { default: voices } = await import(new URL('../api/voices.js', import.meta.url).href);
@@ -296,6 +300,13 @@ reset();
 r = await callTts({ voiceKey: 'not-a-voice', lines: LINES });
 check('a voice nobody offers is refused', [r.code, r.body.error], [400, 'invalid_voice']);
 check('  ...and nothing was generated', elevenCalls.length, 0);
+
+reset();
+allowanceReply = { error: 'allowance_serenity' };
+r = await callTts({ voiceKey: 'serenity', lines: [LINES[0]] });
+check('a used-up allowance is refused', [r.code, r.body.error], [429, 'allowance_serenity']);
+check('  ...before anything is generated', elevenCalls.length, 0);
+allowanceReply = null;
 
 /* ---------------- the voices that were retired ----------------
    They are gone from the picker, not from the world: a subliminal saved with one

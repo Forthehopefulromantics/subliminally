@@ -34,6 +34,7 @@ const USER_TABLES = [
   ['journal_photos', 'user_id'],
   ['journal_entries', 'user_id'],
   ['subliminals', 'user_id'],
+  ['ai_usage', 'user_id'],
   ['tts_generations', 'user_id'],
   ['tts_clips', 'user_id'],
   ['user_voice_profiles', 'user_id'],
