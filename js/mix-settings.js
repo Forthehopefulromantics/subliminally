@@ -50,6 +50,7 @@ function readMixSettings(){
     const value = el ? Number(el.value) : fallback;
     mix[id] = Number.isFinite(value) ? Math.max(0,Math.min(100,value)) : fallback;
   });
+  if (typeof VoiceSpeed !== 'undefined' && VoiceSpeed.percent() !== 100) mix.voiceRate = VoiceSpeed.percent();
   // The ambience layered under the main one (a meditation sound under a nature
   // sound, or the other way round) travels with the mix, like the levels do.
   if (typeof state !== 'undefined' && state && state.bgLayer && state.bgLayer !== 'none') mix.bgLayer = state.bgLayer;
@@ -76,6 +77,7 @@ function restoreMixSettings(id, settings){
   // Echo first: it is per layer and independent of every level below. A subliminal
   // saved before echo existed has none, and opens with every echo off.
   if (typeof VoiceEcho !== 'undefined') VoiceEcho.open(id, settings && settings.voiceEcho);
+  if (typeof VoiceSpeed !== 'undefined') VoiceSpeed.set(settings && settings.voiceRate);
   Object.entries(MIX_DEFAULTS).forEach(([key,fallback]) => {
     const raw = settings && settings[key];
     const value = typeof raw === 'number' && Number.isFinite(raw) ? Math.max(0,Math.min(100,raw)) : fallback;

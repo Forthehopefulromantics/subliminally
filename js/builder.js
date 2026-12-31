@@ -187,6 +187,14 @@ function showStep(n){
     pendingRitualMode = null;
     if (chip) pickRitualMode(chip);
   }
+  if (n === 7){
+    // A story is one long reading: there are no lines to space apart, and the
+    // pace buttons would have the voice generated (and counted) again.
+    ['paceRow', 'lineGapRow'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = state.visualizationMode ? 'none' : '';
+    });
+  }
   if (n === 7){ renderFinalFreqPicker(); renderFinalAmbiencePicker(); renderFinalPlaylist(); }
   if (n === 0) checkRecordingDraft();
 }
@@ -3923,11 +3931,29 @@ function playClip(ctx, clip, gainValue, extraDest, onended, meta){
   if (clip.kind === 'buffer'){
     const g = ctx.createGain(); g.gain.value = gainValue;
     voiceIn(g);
-    const src = ctx.createBufferSource(); src.buffer = clip.buffer;
-    src.connect(g);
+    const speed = typeof VoiceSpeed !== 'undefined' ? VoiceSpeed : null;
+    let src, rate, began, offset;
+    // `from` is a position in the take at normal speed, so a change of speed
+    // part way through carries on from the same word.
+    const play = (from) => {
+      rate = speed ? speed.rate() : 1;
+      src = ctx.createBufferSource(); src.buffer = speed ? speed.buffer(ctx, clip) : clip.buffer;
+      src.connect(g);
+      src.onended = () => { if (retune && speed) speed.live.delete(retune); liveVoiceGains.delete(g); if (lineIndex !== null) lineEnded(lineIndex); if (onended) onended(); };
+      began = ctx.currentTime; offset = from;
+      if (from) src.start(0, Math.min(from / rate, Math.max(0, src.buffer.duration - 0.01)));
+      else src.start();
+    };
+    const retune = () => {
+      if (!liveVoiceGains.has(g)){ speed.live.delete(retune); return; }
+      const at = offset + (ctx.currentTime - began) * rate;
+      src.onended = null;
+      try { src.stop(); } catch(e){}
+      play(at);
+    };
     liveVoiceGains.add(g);
-    src.onended = () => { liveVoiceGains.delete(g); if (lineIndex !== null) lineEnded(lineIndex); if (onended) onended(); };
-    src.start();
+    if (speed) speed.live.add(retune);
+    play(0);
     if (lineIndex !== null) lineStarted(lineIndex);
     return;
   }
@@ -3939,6 +3965,15 @@ function playClip(ctx, clip, gainValue, extraDest, onended, meta){
     voiceIn(clip.gain);
   }
   clip.gain.gain.value = gainValue;
+  // An <audio> element keeps the pitch by itself when its rate changes.
+  if (typeof VoiceSpeed !== 'undefined'){
+    const retune = () => {
+      if (!liveVoiceElements.has(clip.el)) return;
+      clip.el.defaultPlaybackRate = clip.el.playbackRate = VoiceSpeed.rate();
+    };
+    clip.el.defaultPlaybackRate = clip.el.playbackRate = VoiceSpeed.rate();
+    if (!clip.retune){ clip.retune = retune; VoiceSpeed.live.add(retune); }
+  }
   liveVoiceGains.add(clip.gain);
   liveVoiceElements.add(clip.el);
   let started = false;
