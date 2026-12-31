@@ -3201,8 +3201,8 @@
 
       <!-- STEP 1: quiz / prompt / affirmations -->
       <div class="flow-step" data-step="1">
-        <div class="flow-title">Add your affirmations</div>
-        <div class="flow-sub">Choose how you'd like to build your affirmation list.</div>
+        <div class="flow-title" id="quizStepTitle">Add your affirmations</div>
+        <div class="flow-sub" id="quizStepSub">Choose how you'd like to build your affirmation list.</div>
         <div class="flow-body">
           <!-- Affirmation mode choice -->
           <div class="affirmation-mode-choice" id="affirmationModeChoice">
@@ -3224,7 +3224,7 @@
               <label id="quizGoalLabel">What do you want to affirm?</label>
               <textarea id="quizGoal" rows="3" placeholder="Example: I want to feel confident, financially abundant, loved, disciplined, and successful."></textarea>
             </div>
-            <div class="quiz-q">
+            <div class="quiz-q" id="affirmationCountQuestion">
               <label>How many affirmations?</label>
               <div class="chip-grid" id="affirmationCountChips" role="radiogroup" aria-label="How many affirmations">
                 <button type="button" class="chip sel" role="radio" aria-checked="true" data-count="5" onclick="selectAffirmationCount(5)">5</button>
@@ -3255,6 +3255,7 @@
             <div id="affirmationPasteTab" class="affirmation-tab-content active">
               <div class="quiz-q">
                 <textarea id="affirmationPasteText" rows="6" placeholder="1. I am wealthy.&#10;2. I am confident.&#10;3. I am loved.&#10;&#10;Or paste as bullet points or plain text — we'll parse it all."></textarea>
+                <div id="storyCount" class="save-msg" aria-live="polite" hidden></div>
               </div>
             </div>
             <div id="affirmationUploadTab" class="affirmation-tab-content">
@@ -4163,7 +4164,7 @@
      library's names and categories to draw the picker. -->
 <script src="js/voice-echo.js?v=20261018a"></script>
 <script src="js/ambience.js"></script>
-<script src="js/builder.js?v=20261018b"></script>
+<script src="js/builder.js?v=20261231b"></script>
 <script src="js/meta-pixel.js?v=20261224c"></script>
 <script src="js/billing.js?v=20261224e"></script>
 <script src="js/entitlements.js"></script>

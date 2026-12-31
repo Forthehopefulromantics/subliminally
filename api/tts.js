@@ -37,7 +37,11 @@ import {
 import {
   MAX_CHARS_PER_LINE, MAX_LINES_PER_REQUEST, findCachedClips, forgetClip, hashesFor, normalizeLine,
   rateLimitFor, recordGenerations, rememberClip, signClipUrl, storagePathFor, touchClips, uploadClip,
+  readClip,
 } from '../lib/tts-store.js';
+import {
+  MAX_STORY_CHARS, MAX_STORY_WORDS, joinMp3, splitNarration, wordCount,
+} from '../lib/long-narration.js';
 import { maybeAlertAdmin, recordFailure } from '../lib/tts-diagnostics.js';
 import reportHandler from '../lib/tts-report.js';
 
@@ -178,6 +182,13 @@ export default async function handler(req, res) {
 
   const speed = clampSpeed(body.speed);
 
+  // Checked before anything is sent to the provider, and refused rather than cut.
+  const totalChars = lines.reduce((n, l) => n + l.length, 0);
+  if (totalChars > MAX_STORY_CHARS || lines.some((l) => wordCount(l) > MAX_STORY_WORDS)) {
+    res.status(400).json({ error: 'story_too_long' });
+    return;
+  }
+
   // A cloned voice is also only ever your own — resolveVoice looks 'mine' up
   // against this caller's profile and nobody else's.
   const voice = await resolveVoice(user.id, requested);
@@ -187,7 +198,6 @@ export default async function handler(req, res) {
      can line the audio up against the affirmations on screen. */
   const clips = lines.map((line, index) => {
     if (!line) return { index, text: line, error: 'empty' };
-    if (line.length > MAX_CHARS_PER_LINE) return { index, text: line, error: 'too_long' };
     const { textHash, clipKey } = hashesFor({ text: line, providerVoiceId: voice.providerVoiceId, speed, modelId: MODEL_ID });
     return { index, text: line, textHash, clipKey };
   });
@@ -207,7 +217,9 @@ export default async function handler(req, res) {
      allowance — a twenty-line sequence with room for five is refused up front
      rather than paid for halfway. Cache hits never count against it. */
   if (misses.length) {
-    const limited = await rateLimitFor(user.id, misses.length);
+    // A story counts as the segments it will be read in.
+    const units = misses.reduce((n, c) => n + (c.text.length > MAX_CHARS_PER_LINE ? splitNarration(c.text).length : 1), 0);
+    const limited = await rateLimitFor(user.id, units);
     if (limited) {
       res.status(429).json({
         error: limited.code,
@@ -226,6 +238,7 @@ export default async function handler(req, res) {
   /* Make one clip: generate, check it is audio, store it, index it. The clip only
      counts as made when all four happened; anything less throws with a code. */
   async function produce(clip) {
+    if (clip.text.length > MAX_CHARS_PER_LINE) return produceStory(clip);
     const storagePath = storagePathFor(user.id, clip.clipKey);
     await once(`${user.id}|${clip.clipKey}`, async () => {
       const audio = await synthesizeSpeech({ providerVoiceId: voice.providerVoiceId, text: clip.text, speed, deadlineAt });
@@ -246,6 +259,60 @@ export default async function handler(req, res) {
     clip.storagePath = storagePath;
     clip.cached = false;
     ledger.push({ userId: user.id, providerVoiceId: voice.providerVoiceId, textHash: clip.textHash, characterCount: clip.text.length, cacheHit: false });
+  }
+  /* A story: each segment is generated and kept on its own, so a failure or a
+     timeout part way costs nothing twice -- the next request reads back the
+     segments that landed and makes only the rest. The joined narration is then
+     stored as one clip, which is all the player ever sees. */
+  async function produceStory(clip) {
+    const storagePath = storagePathFor(user.id, clip.clipKey);
+    await once(`${user.id}|${clip.clipKey}`, async () => {
+      const segments = splitNarration(clip.text).map((text) => ({
+        text, ...hashesFor({ text, providerVoiceId: voice.providerVoiceId, speed, modelId: MODEL_ID }),
+      }));
+      const kept = body.repair === true ? new Map() : await findCachedClips(user.id, segments.map((s) => s.clipKey));
+      const parts = new Array(segments.length);
+      let next = 0;
+      let failed = null;
+      async function worker() {
+        while (next < segments.length && !failed) {
+          const i = next++;
+          const seg = segments[i];
+          try {
+            const path = storagePathFor(user.id, seg.clipKey);
+            if (kept.has(seg.clipKey)) parts[i] = await readClip(path);
+            if (parts[i]) continue;
+            parts[i] = await synthesizeSpeech({
+              providerVoiceId: voice.providerVoiceId, text: seg.text, speed, deadlineAt,
+              previousText: segments[i - 1] && segments[i - 1].text,
+              nextText: segments[i + 1] && segments[i + 1].text,
+            });
+            // Charged from here on, so it is written down before it is stored.
+            ledger.push({ userId: user.id, providerVoiceId: voice.providerVoiceId, textHash: seg.textHash, characterCount: seg.text.length, cacheHit: false });
+            try { await uploadClip(path, parts[i]); }
+            catch (e) { throw new VoiceProviderError('upload_failed', e && e.message); }
+            const indexed = await rememberClip({
+              userId: user.id, providerVoiceId: voice.providerVoiceId, clipKey: seg.clipKey,
+              textHash: seg.textHash, speed, modelId: MODEL_ID,
+              characterCount: seg.text.length, storagePath: path,
+            });
+            if (!indexed) throw new VoiceProviderError('index_failed', 'tts_clips write failed');
+          } catch (e) { failed = failed || e; }
+        }
+      }
+      await Promise.all([worker(), worker(), worker()]);
+      if (failed) throw failed;
+      try { await uploadClip(storagePath, joinMp3(parts)); }
+      catch (e) { throw new VoiceProviderError('upload_failed', e && e.message); }
+      const indexed = await rememberClip({
+        userId: user.id, providerVoiceId: voice.providerVoiceId, clipKey: clip.clipKey,
+        textHash: clip.textHash, speed, modelId: MODEL_ID,
+        characterCount: clip.text.length, storagePath,
+      });
+      if (!indexed) throw new VoiceProviderError('index_failed', 'tts_clips write failed');
+    });
+    clip.storagePath = storagePath;
+    clip.cached = false;
   }
   function failClip(clip, err, stage) {
     const code = err instanceof VoiceProviderError ? err.code : 'generation_failed';

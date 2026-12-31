@@ -371,9 +371,8 @@ r = await callTts({ voiceKey: 'serenity', lines: [LINES[0]] });
 check('a voice missing at the provider is invalid_voice', r.body.error, 'invalid_voice');
 
 reset();
-r = await callTts({ voiceKey: 'serenity', lines: ['a'.repeat(500), LINES[0]] });
-check('an over-long line fails on its own', r.body.clips[0].error, 'too_long');
-check('  ...and the rest of the sequence still plays', !!r.body.clips[1].url, true);
+r = await callTts({ voiceKey: 'serenity', lines: ['a'.repeat(10001)] });
+check('text past the story limit is refused', r.body.error, 'story_too_long');
 
 reset();
 r = await callTts({ voiceKey: 'serenity', lines: new Array(30).fill(LINES[0]) });

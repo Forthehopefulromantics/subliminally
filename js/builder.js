@@ -152,7 +152,7 @@ function showStep(n){
   document.querySelectorAll('.flow-step').forEach(s=>s.classList.remove('active'));
   document.querySelector(`.flow-step[data-step="${n}"]`).classList.add('active');
   step = n; renderProgress();
-  if (n === 1){ updateSessionLengthHint(); renderDurationChips(); }
+  if (n === 1){ updateSessionLengthHint(); renderDurationChips(); showAffirmationChoices(currentRitualMode()); }
   if (n === 1 || n === 5) applyBuilderLocks();
   /* The record panel is drawn as it opens, every time, from whatever the lines
      and the index currently are. This is what makes the "..." placeholder in
@@ -432,6 +432,7 @@ function resetFlow(){
   switchAffirmationTab('paste');
   updateAffirmationButtonText();
   applyModeCopy('subliminal');
+  showAffirmationChoices('subliminal');
   const lengthQ = document.getElementById('sessionLengthRow');
   if (lengthQ) lengthQ.style.display = '';
   editingExistingId = null;
@@ -715,6 +716,7 @@ async function pickRitualMode(btn){
   document.getElementById('visualizationGuidePanel').style.display = state.visualizationMode ? 'block' : 'none';
   document.getElementById('countRow').style.display = (state.eftMode || state.visualizationMode) ? 'none' : 'block';
   applyModeCopy(mode);
+  showAffirmationChoices(mode);
 
   if (state.eftMode){
     state.count = EFT_LINE_COUNT;
@@ -808,6 +810,61 @@ async function renderSessionCategories(){
   });
 }
 
+/* A visualization is one story, not a list of affirmations. It offers the same
+   two ways in (generate it, or add your own), worded for a story, and the
+   affirmation count and fine-tuning come off the screen. */
+function showAffirmationChoices(mode){
+  const vis = mode === 'visualization';
+  const own = vis && affirmationMode === 'import';
+  const text = (selector, affirmations, story) => {
+    const el = document.querySelector(selector);
+    if (el) el.textContent = vis ? story : affirmations;
+  };
+  text('#quizStepTitle', 'Add your affirmations', 'Create your visualization');
+  text('#quizStepSub', "Choose how you'd like to build your affirmation list.", "Choose how you'd like to create your story.");
+  text('.affirmation-choice-card[data-mode="generate"] p', "Tell us what you want to manifest and we'll help write your affirmations.", "Tell us what you want to manifest and we'll help write your story.");
+  text('.affirmation-choice-card[data-mode="import"] p', 'Paste or upload affirmations you already love.', 'Paste or upload a story you have already written.');
+  text('#affirmationImportSection label', 'Already have your affirmations?', 'Already have your story?');
+  text('#affirmationImportSection .quiz-help', "Paste them below or upload a file and we'll add them for you.", "Paste it below or upload a file and we'll use it as your script.");
+  text('.tab-btn[data-tab="paste"]', 'Paste Affirmations', 'Paste Story');
+  const paste = document.getElementById('affirmationPasteText');
+  if (paste) paste.oninput = paintStoryCount;
+  paintStoryCount();
+  if (paste) paste.placeholder = vis ? 'Paste or write your story here.' : '1. I am wealthy.\n2. I am confident.\n3. I am loved.\n\nOr paste as bullet points or plain text — we\'ll parse it all.';
+  const set = (id, hide) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = hide ? 'none' : '';
+  };
+  set('affirmationCountQuestion', vis);
+  set('fineTuneOptions', vis);
+  set('regenerateBtn', own);
+  const guide = document.getElementById('visualizationGuidePanel');
+  if (guide) guide.style.display = vis && !own ? 'block' : 'none';
+  if (affirmationMode === 'import') updateAffirmationButtonText();
+}
+
+/* Words, characters and roughly how long it takes to read, under the story box.
+   Over the limit is said here and refused at Continue; the text is never cut. */
+const STORY_MAX_WORDS = 1500, STORY_MAX_CHARS = 10000;
+const STORY_WORDS_PER_MINUTE = 140;
+function storyMeasure(text){
+  const clean = ttsLineText(text);
+  const words = clean ? clean.split(' ').length : 0;
+  return { words, chars: clean.length, over: words > STORY_MAX_WORDS || clean.length > STORY_MAX_CHARS };
+}
+function paintStoryCount(){
+  const box = document.getElementById('storyCount');
+  const paste = document.getElementById('affirmationPasteText');
+  if (!box || !paste) return;
+  box.hidden = !(state.visualizationMode && affirmationMode === 'import');
+  const m = storyMeasure(paste.value);
+  const minutes = m.words ? Math.max(1, Math.round(m.words / STORY_WORDS_PER_MINUTE)) : 0;
+  box.textContent = `${m.words.toLocaleString('en-US')} / 1,500 words · ${m.chars.toLocaleString('en-US')} / 10,000 characters`
+    + (minutes ? ` · about ${minutes} min to read` : '')
+    + (m.over ? ' — too long to narrate, shorten it to continue' : ' · 300–750 words is ideal');
+  box.className = m.over ? 'save-msg err' : 'save-msg';
+}
+
 /* Swaps the quiz-step copy (prompt label, generate button, loading/review titles)
    to match whichever of the three modes is active. */
 function applyModeCopy(mode){
@@ -852,6 +909,22 @@ function applyModeCopy(mode){
 /* ---------------- AFFIRMATION GENERATION ---------------- */
 async function generateAffirmations(){
   /* Handle import mode first — if user pasted affirmations, use those */
+  if (affirmationMode === 'import' && state.visualizationMode){
+    // Their own story is the script, exactly as written.
+    const story = document.getElementById('affirmationPasteText').value.trim();
+    if (!story){
+      const hint = document.getElementById('lengthMsg');
+      hint.textContent = 'Paste your story or upload a file first.';
+      hint.className = 'length-msg err';
+      return;
+    }
+    if (storyMeasure(story).over){ paintStoryCount(); return; }
+    state.affirmations = [story];
+    state.count = 1;
+    renderAffList();
+    showStep(3);
+    return;
+  }
   if (affirmationMode === 'import'){
     if (handleAffirmationInputBeforeGenerate()) return;
     const msg = document.getElementById('fileUploadMsg') || document.getElementById('affListMsg');
@@ -1169,7 +1242,8 @@ let affirmationGenerateCount = 5;
 function updateAffirmationButtonText(){
   const btn = document.getElementById('generateBtn');
   if (btn){
-    btn.textContent = affirmationMode === 'generate' ? 'Generate my affirmations ✦' : 'Continue →';
+    btn.textContent = affirmationMode !== 'generate' ? 'Continue →'
+      : (state.visualizationMode ? 'Continue to my script ✦' : 'Generate my affirmations ✦');
   }
 }
 
@@ -1199,6 +1273,7 @@ function selectAffirmationMode(mode){
     if (fineTune.hidden) fineTune.open = false;
   }
   updateAffirmationButtonText();
+  showAffirmationChoices(currentRitualMode());
   answered(event && event.target);
 }
 
@@ -1312,6 +1387,13 @@ async function handleAffirmationFileUpload(file){
         msgEl.textContent = 'No text found in file. Please try another file or paste your affirmations instead.';
         msgEl.className = 'save-msg err';
       }
+      return;
+    }
+    if (state.visualizationMode){
+      // A story is kept whole, and shown in the box so it can be read over.
+      document.getElementById('affirmationPasteText').value = text.trim();
+      switchAffirmationTab('paste');
+      paintStoryCount();
       return;
     }
     state.affirmations = importAffirmations(text);
@@ -2111,6 +2193,7 @@ const TTS_MESSAGES = {
   network:          'Couldn\'t reach the voice service — this device reads it for now.',
   too_long:         'That line is too long to read as one clip — shorten it, or this device reads it.',
   too_many_lines:   'That\'s more lines than one session can hold — trim a few.',
+  story_too_long:   'That\'s longer than one narration can be (1,500 words or 10,000 characters). Nothing was cut — shorten it and try again.',
 };
 function ttsErrorText(e){
   const code = (e && e.message) || '';
@@ -2138,6 +2221,7 @@ const CLONE_TTS_MESSAGES = {
   daily_limit:      'You\'ve built a lot today — it will be back tomorrow.' + CLONE_RETRY,
   timeout:          'The voice service took too long.' + CLONE_RETRY,
   network:          'Couldn\'t reach the voice service.' + CLONE_RETRY,
+  story_too_long:   'That\'s longer than one narration can be (1,500 words or 10,000 characters). Nothing was cut — shorten it and try again.',
 };
 function clonedVoiceErrorText(code){
   return CLONE_TTS_MESSAGES[code || ''] || ('Your cloned voice couldn\'t be generated just now.' + CLONE_RETRY);
@@ -2512,6 +2596,7 @@ const SERENITY_TTS_MESSAGES = {
   audio_undecodable:'The voice audio couldn\'t be read by this device.' + STUDIO_RETRY,
   audio_silent:     'The voice audio came back silent and couldn\'t be repaired just now.' + STUDIO_RETRY,
   playback_failed:  'The voice audio stopped playing.' + STUDIO_RETRY,
+  story_too_long:   'That\'s longer than one narration can be (1,500 words or 10,000 characters). Nothing was cut — shorten it and try again.',
 };
 function studioVoiceErrorText(code){
   if (isClonedVoiceSession() && CLONE_TTS_MESSAGES[code]) return CLONE_TTS_MESSAGES[code];
@@ -2520,7 +2605,7 @@ function studioVoiceErrorText(code){
 }
 /* Retry Audio is for failures a second try can fix. Not for "sign in", "upgrade",
    "no affirmations", a list that is too long, or a voice that does not exist. */
-const STUDIO_NOT_RECOVERABLE = new Set(['not_signed_in', 'upgrade_required', 'no_cloned_voice', 'nothing_to_say', 'too_long', 'too_many_lines', 'too_many_lines_for_ai_voice', 'invalid_voice', 'not_configured']);
+const STUDIO_NOT_RECOVERABLE = new Set(['not_signed_in', 'upgrade_required', 'no_cloned_voice', 'nothing_to_say', 'too_long', 'story_too_long', 'too_many_lines', 'too_many_lines_for_ai_voice', 'invalid_voice', 'not_configured']);
 const STUDIO_STATUS_TEXT = { generating: 'Generating Voice…', saving: 'Saving Audio…', ready: 'Ready to Play', failed: 'Failed' };
 
 /* The four states, and the only thing that draws them. 'saving' is the stage after
