@@ -149,7 +149,8 @@ async function loadMyLibrary(options){
             <button class="lib-title-cancel-btn" onclick="cancelEditLibraryTitle('${s.id}')" aria-label="Cancel">✕</button>
           </div>
           <div class="save-msg" id="libTitleMsg-${s.id}" style="margin-top:2px;"></div>
-          <div class="meta">${mins ? mins+' min · ' : ''}${affs.length} affirmations</div>
+          <div class="sx-kind">${ritualKind(s)}</div>
+          <div class="meta">${mins ? mins+' min' : ''}${s.visualization_mode ? '' : `${mins ? ' · ' : ''}${affs.length} affirmation${affs.length === 1 ? '' : 's'}`}</div>
           <div class="lib-now" id="libNow-${s.id}" role="status"></div>
         </div>
         <details class="sx-more">
@@ -169,6 +170,11 @@ async function loadMyLibrary(options){
   // list should be readable before the pictures arrive.
   subs.forEach(s => { coverPathById[s.id] = s.cover_path || null; if (s.cover_path) showCover(s.id, s.cover_path); });
   if (window.sxFilterLibrary) sxFilterLibrary();
+}
+
+/* Which of the three a saved session is, from the flags it was saved with. */
+function ritualKind(s){
+  return s.visualization_mode ? 'Visualization' : (s.eft_mode ? 'EFT Tapping' : 'Subliminal');
 }
 
 function startEditLibraryTitle(id){
@@ -547,7 +553,7 @@ function voiceCloneEscape(text){
 const VOICE_CLONE_HEADER = `
   <h4 class="voice-clone-title">Create Your AI Voice</h4>
   <p class="voice-clone-sub">Record at least 1 minute of your natural speaking voice for the best results.</p>
-  <p class="voice-clone-tip">Find a quiet space and speak naturally. Avoid music, TV, other people talking, heavy background noise, or audio effects.</p>`;
+  <p class="voice-clone-tip">Find a quiet space and speak naturally. Avoid music, TV, other people talking, fans, echoey rooms or audio effects. A small room with soft furnishings and the phone a hand’s width from your mouth gives the cleanest voice.</p>`;
 
 function voiceCloneOptionsHtml(){
   const rec = voiceCloneSource === 'record';

@@ -173,7 +173,7 @@ function renderTodaySession(lastSub){
             <span class="sess-play" aria-hidden="true">${playing ? '❚❚' : '▶'}</span>
           </span>
           <span class="sess-name">${(s.title || 'Untitled').replace(/</g,'&lt;')}</span>
-          <span class="sess-len">${mins ? formatSessionLength(mins) : ''}</span>
+          <span class="sess-len">${typeof ritualKind === 'function' ? ritualKind(s) : ''}${mins && !s.eft_mode ? ' · ' + formatSessionLength(mins) : ''}</span>
         </button>`;
       }).join('')}
     </div>
@@ -358,7 +358,7 @@ async function loadTodaySubs(){
      I had written the empty case as the quiet fallback. A missing cover must
      cost the cover, not the list. */
   const { data, error } = await fetchOnce('todaySubs', () => sb.from('subliminals')
-    .select('id, title, duration_seconds')
+    .select('id, title, duration_seconds, eft_mode, visualization_mode')
     .eq('user_id', currentUser.id)
     .order('created_at', { ascending: false }).limit(3));
   if (error){ forgetFetch('todaySubs'); console.warn('subliminals:', error.message); todaySubs = []; return; }

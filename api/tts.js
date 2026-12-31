@@ -37,10 +37,10 @@ import {
 import {
   MAX_CHARS_PER_LINE, MAX_LINES_PER_REQUEST, findCachedClips, forgetClip, hashesFor, normalizeLine,
   rateLimitFor, recordGenerations, rememberClip, signClipUrl, storagePathFor, touchClips, uploadClip,
-  readClip, sha256Hex,
+  readClip, sha256Hex, readWords, saveWords,
 } from '../lib/tts-store.js';
 import {
-  MAX_STORY_CHARS, MAX_STORY_WORDS, joinMp3, splitNarration, wordCount,
+  MAX_STORY_CHARS, MAX_STORY_WORDS, joinMp3, joinWordTimes, mp3Seconds, splitNarration, wordCount, wordTimes,
 } from '../lib/long-narration.js';
 import { reserveUsage, settleUsage, usageSummary } from '../lib/ai-usage.js';
 import { maybeAlertAdmin, recordFailure } from '../lib/tts-diagnostics.js';
@@ -276,6 +276,8 @@ export default async function handler(req, res) {
   }
   const refused = (reservation && reservation.error) || null;
 
+  // A story is read with word times, so the text on screen can follow it.
+  const isStory = (clip) => body.kind === 'story' || clip.text.length > MAX_CHARS_PER_LINE;
   const ledger = [];
   const failures = [];
   let fatal = refused;
@@ -284,7 +286,7 @@ export default async function handler(req, res) {
   /* Make one clip: generate, check it is audio, store it, index it. The clip only
      counts as made when all four happened; anything less throws with a code. */
   async function produce(clip) {
-    if (clip.text.length > MAX_CHARS_PER_LINE) return produceStory(clip);
+    if (isStory(clip)) return produceStory(clip);
     const storagePath = storagePathFor(user.id, clip.clipKey);
     await once(`${user.id}|${clip.clipKey}`, async () => {
       const audio = await synthesizeSpeech({ providerVoiceId: voice.providerVoiceId, text: clip.text, speed, deadlineAt });
@@ -318,6 +320,7 @@ export default async function handler(req, res) {
       }));
       const kept = body.repair === true ? new Map() : await findCachedClips(user.id, segments.map((s) => s.clipKey));
       const parts = new Array(segments.length);
+      const times = new Array(segments.length);
       let next = 0;
       let failed = null;
       async function worker() {
@@ -327,9 +330,9 @@ export default async function handler(req, res) {
           try {
             const path = storagePathFor(user.id, seg.clipKey);
             if (kept.has(seg.clipKey)) parts[i] = await readClip(path);
-            if (parts[i]) continue;
+            if (parts[i]) { times[i] = await readWords(path); continue; }
             parts[i] = await synthesizeSpeech({
-              providerVoiceId: voice.providerVoiceId, text: seg.text, speed, deadlineAt,
+              providerVoiceId: voice.providerVoiceId, text: seg.text, speed, deadlineAt, timestamps: true,
               previousText: segments[i - 1] && segments[i - 1].text,
               nextText: segments[i + 1] && segments[i + 1].text,
             });
@@ -337,6 +340,8 @@ export default async function handler(req, res) {
             ledger.push({ userId: user.id, providerVoiceId: voice.providerVoiceId, textHash: seg.textHash, characterCount: seg.text.length, cacheHit: false });
             try { await uploadClip(path, parts[i]); }
             catch (e) { throw new VoiceProviderError('upload_failed', e && e.message); }
+            times[i] = wordTimes(parts[i].alignment);
+            await saveWords(path, times[i]);
             const indexed = await rememberClip({
               userId: user.id, providerVoiceId: voice.providerVoiceId, clipKey: seg.clipKey,
               textHash: seg.textHash, speed, modelId: MODEL_ID,
@@ -350,6 +355,9 @@ export default async function handler(req, res) {
       if (failed) throw failed;
       try { await uploadClip(storagePath, joinMp3(parts)); }
       catch (e) { throw new VoiceProviderError('upload_failed', e && e.message); }
+      await saveWords(storagePath, joinWordTimes(segments.map((s, i) => ({
+        text: s.text, words: times[i], seconds: mp3Seconds(parts[i]),
+      }))));
       const indexed = await rememberClip({
         userId: user.id, providerVoiceId: voice.providerVoiceId, clipKey: clip.clipKey,
         textHash: clip.textHash, speed, modelId: MODEL_ID,
@@ -446,6 +454,8 @@ export default async function handler(req, res) {
     }
   }
 
+  await Promise.all(clips.filter((c) => c.url && isStory(c)).map(async (c) => { c.words = await readWords(c.storagePath); }));
+
   res.status(200).json({
     voiceKey: requested,
     speed,
@@ -454,7 +464,7 @@ export default async function handler(req, res) {
     reused: ledger.filter((r) => r.cacheHit).length,
     warning: fatal || null,
     clips: clips.map((c) => ({
-      index: c.index, text: c.text, url: c.url || null, cached: !!c.cached,
+      index: c.index, text: c.text, url: c.url || null, cached: !!c.cached, words: c.words || undefined,
       error: c.error || null, retryable: c.error ? RETRYABLE_CODES.has(c.error) : false,
     })),
   });

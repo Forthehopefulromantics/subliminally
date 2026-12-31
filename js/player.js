@@ -96,12 +96,25 @@ function mountImmersivePlayer(){
         <div class="ip-top"><button class="ip-icon-btn" onclick="closeImmersivePlayer()" aria-label="Minimize player">${svgIcon('close')}</button><span class="ip-kicker"><span class="k-night">Sanctuary at night</span><span class="k-day">Sanctuary by day</span></span><button class="ip-icon-btn" onclick="openPlayerMenu()" aria-label="More options">•••</button></div>
         <div class="ip-hero" id="ipAffirmationViewport">
           <ol class="ip-lyrics" id="ipLyrics" aria-label="Your affirmations" tabindex="0"></ol>
+          <div class="ip-story" id="ipStory" aria-label="Your story" tabindex="0" hidden></div>
+          <p class="ip-story-note" id="ipStoryNote" hidden>Follow-along is approximate for this audio.</p>
           <button type="button" class="ip-follow" id="ipFollow" hidden aria-label="Follow the affirmation being spoken">${svgIcon('follow')}<span>Follow</span></button>
           <p class="ip-status" id="ipStatus" role="status" hidden></p>
           <p class="ip-layer-note" id="ipLayerNote" hidden>A second, quieter voice plays underneath. The lit line is always your main voice.</p>
           <div class="ip-sr-only" id="ipAnnounce" role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
         <div class="ip-lower">
+          <div><div class="ip-progress-track"><div class="ip-progress-fill" id="ipProgress"></div></div><div class="ip-times"><span id="ipElapsed">0:00</span><span id="ipRemaining">20:00</span></div></div>
+          <div class="ip-controls">
+            <button class="ip-main-play" id="ipPlay" onclick="toggleImmersivePlayback()" aria-label="Pause">${svgIcon('pause')}</button>
+            <button class="ip-control" onclick="restartListening()">${svgIcon('restart')}<span>Start over</span></button>
+          </div>
+          <div class="ip-pacing" id="ipPacing" role="group" aria-label="Narration pace" hidden>
+            <button type="button" data-pace="85" onclick="setNarrationPace(85)"><b>Deep Meditation</b><small>0.85×</small></button>
+            <button type="button" data-pace="100" onclick="setNarrationPace(100)"><b>Natural Flow</b><small>1.0×</small></button>
+            <button type="button" data-pace="115" onclick="setNarrationPace(115)"><b>Intentional Focus</b><small>1.15×</small></button>
+          </div>
+          <button type="button" class="ip-text-toggle" id="ipTextToggle" onclick="toggleStoryText()" hidden>Hide text</button>
           <div class="ip-track-copy">
             <button class="ip-cover" id="listeningCoverBtn" onclick="chooseListeningCover()" aria-label="Choose a cover photo" title="Choose a cover photo">
               <img id="listeningCover" alt="" hidden>
@@ -113,11 +126,6 @@ function mountImmersivePlayer(){
           <button class="ip-ambience-card" onclick="openPlayerAmbience()"><span class="ip-ambience-mark">${svgIcon('sound')}</span><span class="ip-ambience-copy"><small>Ambience</small><b id="ipAmbience">528 Hz + Rain</b></span><span class="ip-change">Change ›</span></button>
           <button class="ip-adjust" id="ipAdjustBtn" onclick="openAudioEditor(activeMixId)" hidden>${svgIcon('sound')}<span>Adjust Sounds</span><small>Brainwave · frequency · ambience · volumes</small></button>
           <details class="listening-mix"><summary>Sound adjustments</summary>${listeningMixMarkup({ frequencies:true })}<button class="ps-use" onclick="saveMixAdjustments()">Save adjustments</button><p data-mix-status role="status"></p></details>
-          <div><div class="ip-progress-track"><div class="ip-progress-fill" id="ipProgress"></div></div><div class="ip-times"><span id="ipElapsed">0:00</span><span id="ipRemaining">−20:00</span></div></div>
-          <div class="ip-controls">
-            <button class="ip-main-play" id="ipPlay" onclick="toggleImmersivePlayback()" aria-label="Pause">${svgIcon('pause')}</button>
-            <button class="ip-control" onclick="restartListening()">${svgIcon('restart')}<span>Start over</span></button>
-          </div>
         </div>
       </div>
     </div>
@@ -174,7 +182,43 @@ function openImmersivePlayer(){
   const adjust = document.getElementById('ipAdjustBtn'); if (adjust) adjust.hidden = !activeMixId;
   refreshListeningCover(); syncListeningMix(); renderPlayerSelectionState(); updateImmersivePlayer();
   clearInterval(playerUiTimer); playerUiTimer = setInterval(updateImmersivePlayer,500);
+  clearInterval(playerStoryTimer); playerStoryTimer = setInterval(paintStoryPosition,100);
 }
+/* ---- narration: pace presets and the story follow-along ---- */
+let playerStoryTimer = null, storyTextHidden = false;
+/* Free: the audio already in hand is played faster or slower, pitch kept. */
+function setNarrationPace(percent){
+  VoiceSpeed.set(percent); if (typeof queueMixSave === 'function') queueMixSave();
+  paintNarration();
+}
+function toggleStoryText(){ storyTextHidden = !storyTextHidden; paintNarration(); }
+function playerStoryText(){
+  return state && state.visualizationMode && (state.affirmations||[]).length === 1 ? state.affirmations[0] : '';
+}
+function paintNarration(){
+  const pacing = document.getElementById('ipPacing'); if (!pacing) return;
+  const generated = state.voiceMode !== 'own' && typeof studioMainKey === 'function' && !!studioMainKey();
+  pacing.hidden = !generated || typeof VoiceSpeed === 'undefined';
+  if (!pacing.hidden) pacing.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.pace) === VoiceSpeed.percent())));
+  const story = playerStoryText();
+  const follow = !!story && !!window.voiceClock && finalPlaying && window.voiceClock.duration() > 0;
+  if (follow && !StoryFollow.mounted(story)) StoryFollow.mount(document.getElementById('ipStory'), document.getElementById('ipStoryNote'), story, voiceClockProxy);
+  if (!story) StoryFollow.unmount();
+  const ready = !!story && StoryFollow.mounted(story);
+  document.getElementById('ipStory').hidden = !ready || storyTextHidden;
+  document.getElementById('ipStoryNote').classList.toggle('off', !ready || storyTextHidden);
+  document.getElementById('ipLyrics').hidden = ready;
+  const toggle = document.getElementById('ipTextToggle');
+  toggle.hidden = !ready; toggle.textContent = storyTextHidden ? 'Show text' : 'Hide text';
+}
+/* Each repeat of the story is a new take with a new clock, so ask for the one
+   that is current. */
+const voiceClockProxy = {
+  position: () => window.voiceClock ? window.voiceClock.position() : 0,
+  duration: () => window.voiceClock ? window.voiceClock.duration() : 0,
+  seek: (t) => { if (window.voiceClock && finalPlaying) window.voiceClock.seek(t); },
+};
+function paintStoryPosition(){ if (finalPlaying && playerStoryText()) StoryFollow.tick(voiceClockProxy); }
 /* On a saved subliminal, the ambience card opens Adjust Sounds, where every
    layer is changed and saved together. Before the first save there is nothing
    to save onto, so it keeps the quick picker. */
@@ -184,7 +228,7 @@ function openPlayerAmbience(){
 }
 function closeImmersivePlayer(){
   const el=document.getElementById('immersivePlayer'); if(el){el.classList.remove('open');el.setAttribute('aria-hidden','true');}
-  document.body.classList.remove('player-open'); closePlayerSheets(); stopPlayerAmbiencePreview(); clearInterval(playerUiTimer); playerUiTimer=null;
+  document.body.classList.remove('player-open'); closePlayerSheets(); stopPlayerAmbiencePreview(); clearInterval(playerUiTimer); playerUiTimer=null; clearInterval(playerStoryTimer); playerStoryTimer=null;
 }
 /* The engine's messages (not affirmations) go above the list. An affirmation
    itself is never drawn here: it is a row in the list. */
@@ -199,8 +243,9 @@ function showImmersiveAffirmation(text){
 function fmtPlayerTime(sec){ sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60; return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`; }
 function updateImmersivePlayer(){
   if(!document.getElementById('immersivePlayer'))return;
-  const elapsed=playerElapsedSeconds(), total=Math.max(60,(state.targetLengthMinutes||playerPrefs.duration||20)*60), rem=Math.max(0,total-elapsed);
-  document.getElementById('ipElapsed').textContent=fmtPlayerTime(elapsed); document.getElementById('ipRemaining').textContent='−'+fmtPlayerTime(rem);
+  const elapsed=playerElapsedSeconds(), total=Math.max(60,(state.targetLengthMinutes||playerPrefs.duration||20)*60);
+  paintNarration();
+  document.getElementById('ipElapsed').textContent=fmtPlayerTime(elapsed); document.getElementById('ipRemaining').textContent=fmtPlayerTime(total);
   document.getElementById('ipProgress').style.width=Math.min(100,elapsed/total*100)+'%';
   const play=document.getElementById('ipPlay'); if(play){play.innerHTML=svgIcon(finalPlaying&&!finalPaused?'pause':'play');play.setAttribute('aria-label',finalPlaying&&!finalPaused?'Pause':'Play');}
   if ('mediaSession' in navigator && state && state.affirmations){ try { navigator.mediaSession.setPositionState({duration:total,playbackRate:1,position:Math.min(total,elapsed)}); } catch(e){} }

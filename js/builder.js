@@ -2330,6 +2330,7 @@ async function ttsRequest(lines, voiceKey, speed, opts){
   let out = {};
   try { out = await res.json(); } catch(e){}
   if (!res.ok) throw new Error(out.error || `tts_failed_${res.status}`);
+  if (typeof StoryFollow !== 'undefined') (out.clips || []).forEach(c => StoryFollow.remember(c.text, c.words));
   return out;
 }
 
@@ -3951,6 +3952,19 @@ function playClip(ctx, clip, gainValue, extraDest, onended, meta){
       try { src.stop(); } catch(e){}
       play(at);
     };
+    if (meta && meta.layer !== 'layerVoice' && lineIndex !== null){
+      // Where the voice really is, for the follow-along text. `g` is this take.
+      window.voiceClock = {
+        position: () => offset + (ctx.currentTime - began) * rate,
+        duration: () => clip.buffer.duration,
+        seek: (t) => {
+          if (!liveVoiceGains.has(g)) return;
+          src.onended = null;
+          try { src.stop(); } catch(e){}
+          play(Math.max(0, Math.min(t, clip.buffer.duration - 0.05)));
+        },
+      };
+    }
     liveVoiceGains.add(g);
     if (speed) speed.live.add(retune);
     play(0);
@@ -3965,6 +3979,13 @@ function playClip(ctx, clip, gainValue, extraDest, onended, meta){
     voiceIn(clip.gain);
   }
   clip.gain.gain.value = gainValue;
+  if (meta && meta.layer !== 'layerVoice' && lineIndex !== null){
+    window.voiceClock = {
+      position: () => clip.el.currentTime,
+      duration: () => (Number.isFinite(clip.el.duration) ? clip.el.duration : 0),
+      seek: (t) => { try { clip.el.currentTime = t; } catch(e){} },
+    };
+  }
   // An <audio> element keeps the pitch by itself when its rate changes.
   if (typeof VoiceSpeed !== 'undefined'){
     const retune = () => {
@@ -4263,15 +4284,29 @@ recBtn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter'){
 paintRecMode();
 
 /* ---------------- AMBIENCE ENGINE (synthesized, no audio files) ---------------- */
+/* Looping noise for the generated backgrounds. 'pink' and 'brown' carry far
+   less energy up high than raw white noise, which is heard as plain hiss. The
+   end of the loop is crossfaded into its start, so the repeat has no join. */
 function makeNoiseBuffer(ctx, seconds, color){
-  const bufferSize = ctx.sampleRate * seconds;
-  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const rate = ctx.sampleRate;
+  const size = Math.floor(rate * seconds), fade = Math.floor(rate * Math.min(0.5, seconds / 4));
+  const raw = new Float32Array(size + fade);
+  let last = 0, b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < raw.length; i++){
+    const white = Math.random()*2-1;
+    if (color === 'brown'){ last = (last + 0.02*white) / 1.02; raw[i] = last * 3.2; }
+    else if (color === 'pink'){
+      b0 = 0.99765*b0 + white*0.0990460; b1 = 0.96300*b1 + white*0.2965164; b2 = 0.57000*b2 + white*1.0526913;
+      raw[i] = (b0 + b1 + b2 + white*0.1848) * 0.2;
+    }
+    else raw[i] = white;
+  }
+  const buffer = ctx.createBuffer(1, size, rate);
   const data = buffer.getChannelData(0);
-  if (color === 'brown'){
-    let last = 0;
-    for (let i=0;i<bufferSize;i++){ const white = Math.random()*2-1; last = (last + 0.02*white) / 1.02; data[i] = last * 3.2; }
-  } else {
-    for (let i=0;i<bufferSize;i++) data[i] = Math.random()*2-1;
+  data.set(raw.subarray(0, size));
+  for (let i = 0; i < fade; i++){
+    const t = i / fade;
+    data[i] = raw[i] * Math.sqrt(t) + raw[size + i] * Math.sqrt(1 - t);
   }
   return buffer;
 }
@@ -4287,7 +4322,7 @@ function buildAmbience(ctx, key, destination){
   const master = ctx.createGain(); master.gain.value = 1; master.connect(destination); nodes.push(master);
 
   function noiseLayer(color, hp, lp, gainVal){
-    const src = ctx.createBufferSource(); src.buffer = makeNoiseBuffer(ctx, 4, color); src.loop = true;
+    const src = ctx.createBufferSource(); src.buffer = makeNoiseBuffer(ctx, 20, color); src.loop = true;
     const hpF = ctx.createBiquadFilter(); hpF.type='highpass'; hpF.frequency.value = hp;
     const lpF = ctx.createBiquadFilter(); lpF.type='lowpass'; lpF.frequency.value = lp;
     const g = ctx.createGain(); g.gain.value = gainVal;
@@ -4309,16 +4344,16 @@ function buildAmbience(ctx, key, destination){
     o.connect(g).connect(dest); o.start(t); o.stop(t+0.25);
   }
 
-  if (key === 'rain'){ noiseLayer('white', 1200, 6500, 0.28); }
-  else if (key === 'waterfall'){ noiseLayer('white', 400, 7000, 0.36); }
+  if (key === 'rain'){ noiseLayer('pink', 500, 4200, 0.2); }
+  else if (key === 'waterfall'){ noiseLayer('pink', 200, 3500, 0.17); }
   else if (key === 'ocean'){
-    const layer = noiseLayer('white', 200, 2200, 0.3);
+    const layer = noiseLayer('pink', 90, 1500, 0.19);
     const lfo = ctx.createOscillator(); lfo.frequency.value = 0.12;
-    const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.16;
+    const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.1;
     lfo.connect(lfoGain).connect(layer.gain.gain); lfo.start(); nodes.push(lfo);
   }
   else if (key === 'forest'){
-    noiseLayer('white', 300, 1800, 0.14);
+    noiseLayer('pink', 200, 1400, 0.12);
     const id = setInterval(()=>{ if (Math.random()<0.5) chirp(ctx.currentTime + Math.random()*0.3, master); }, 1400);
     timers.push(id);
   }
@@ -4339,7 +4374,7 @@ function buildAmbience(ctx, key, destination){
     }, 4000);
     timers.push(id);
   }
-  else if (key === 'brown'){ noiseLayer('brown', 20, 1200, 0.4); }
+  else if (key === 'brown'){ noiseLayer('brown', 20, 900, 0.27); }
 
   return { stop(){ timers.forEach(clearInterval); try{ master.disconnect(); }catch(e){} } };
 }
